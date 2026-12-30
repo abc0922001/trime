@@ -1,0 +1,153 @@
+# SPDX-FileCopyrightText: 2026 abc0922001
+# SPDX-License-Identifier: GPL-3.0-or-later
+# encoding: utf-8
+
+schema:
+  schema_id: bopomofo_tw
+  name: 注音（台灣正體）
+  version: "1.0"
+  author:
+    - abc0922001
+    - 佛振 <chen.sst@gmail.com>
+  description: |
+    台灣正體中文大千式 41 鍵注音方案。
+    整合 libchewing 新酷音台灣詞庫、essay 預設詞頻與個人注音詞庫。
+    預設開啟 OpenCC t2tw.json 輸出台灣教育部標準字形，支援工具列一鍵切換繁／簡。
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [ 中文, 西文 ]
+  - name: full_shape
+    reset: 0
+    states: [ 半角, 全角 ]
+  - name: zh_hant_tw
+    reset: 1
+  - name: simplification
+    reset: 0
+    states: [ 繁, 簡 ]
+  - name: ascii_punct
+    reset: 0
+    states: [ 。，, ．， ]
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - fluency_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - script_translator
+  filters:
+    - simplifier@zh_hant_tw
+    - simplifier
+    - uniquifier
+
+menu:
+  page_size: 9
+
+speller:
+  alphabet: '1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347'
+  initials: '1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/-'
+  finals: " 6347"
+  delimiter: "'"
+  use_space: true
+  algebra:
+    # 1) 漢語拼音轉注音中間碼（保留供自訂拼音詞庫匯入；內建詞庫皆為原生注音）
+    - xform/^m(\d)$/mu$1/
+    - xform/^r5$/er5/
+    - xform/iu/iou/
+    - xform/ui/uei/
+    - xform/ong/ung/
+    - xform/^yi?/i/
+    - xform/^wu?/u/
+    - xform/iu/v/
+    - xform/^([jqx])u/$1v/
+    - xform/([iuv])n/$1en/
+    - xform/^zhi?/Z/
+    - xform/^chi?/C/
+    - xform/^shi?/S/
+    - xform/^([zcsr])i/$1/
+    - xform/ai/A/
+    - xform/ei/I/
+    - xform/ao/O/
+    - xform/ou/U/
+    - xform/ang/K/
+    - xform/eng/G/
+    - xform/an/M/
+    - xform/en/N/
+    - xform/er/R/
+    - xform/eh/E/
+    - xform/([iv])e/$1E/
+    # 2) 原生注音符號轉中間碼（使用完整 Unicode 區間 [ㄅ-ㄩ]，涵蓋介音 ㄧㄨㄩ）
+    - xform|^˙([ㄅ-ㄩ]+)$|$1˙|
+    - xform|^([ㄅ-ㄩ]+)$|$1ˉ|
+    - 'xlit|ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˉˊˇˋ˙|bpmfdtnlgkhjqxZCSrzcsiuvaoeEAIOUMNKGR12345|'
+    # 3) 聲韻調亂序容錯與簡拼（與上游 rime-bopomofo zhuyin.yaml 一致）
+    - derive/([bpmfdtnlgkhjqxZCSrzcs])([iuv])/$2$1/
+    - derive/([iuv])([aoeEAIOUMNKGR])/$2$1/
+    - derive/([bpmfdtnlgkhjqxZCSrzcs])([aoeEAIOUMNKGR])/$2$1/
+    - derive/([bpmfdtnlgkhjqxZCSrzcs])([iuv])/$2$1/
+    - abbrev/^([bpmfdtnlgkhjqxZCSrzcs]).+$/$1/
+    - abbrev/^([A-Za-z]+)\d$/$1/
+    - abbrev/^([bpmfdtnlgkhjqxZCSrzcs]).+(\d)$/$1$2/
+    # 4) 轉為大千式鍵盤按鍵碼
+    - 'xlit|bpmfdtnlgkhjqxZCSrzcsiuvaoeEAIOUMNKGR12345|1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347|'
+
+translator:
+  dictionary: bopomofo_tw.extended
+  prism: bopomofo_tw
+  user_dict: bopomofo_tw
+  preedit_format:
+    - "xlit|1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347'|ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˉˊˇˋ˙ |"
+
+punctuator:
+  full_shape:
+    __include: punctuation:/full_shape
+  half_shape:
+    __include: punctuation:/half_shape
+
+editor:
+  bindings:
+    space: toggle_selection
+    Tab: toggle_selection
+
+key_binder:
+  import_preset: default
+  bindings:
+    - { when: has_menu, accept: comma, send: comma }
+    - { when: has_menu, accept: period, send: period }
+    - { when: has_menu, accept: minus, send: minus }
+    - { when: paging, accept: minus, send: Page_Up }
+    - { when: has_menu, accept: equal, send: Page_Down }
+    - { when: always, accept: Control+Shift+4, toggle: simplification }
+    - { when: always, accept: Control+Shift+dollar, toggle: simplification }
+
+recognizer:
+  patterns:
+    uppercase: "^[A-Z][-_+.'0-9A-Za-z]*$"
+    url: "^(www[.]|https?:|ftp:|mailto:).*$"
+
+zh_hant_tw:
+  option_name: zh_hant_tw
+  opencc_config: t2tw.json
+  tips: none
+
+simplifier:
+  option_name: simplification
+  opencc_config: tw2s.json
+  tips: none
+
+__patch:
+  - bopomofo_tw.custom:/patch?

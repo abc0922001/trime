@@ -28,7 +28,7 @@ class ButtonsBarUi(
 
     override val root = view(::FlexboxLayout) {
         alignItems = AlignItems.CENTER
-        justifyContent = JustifyContent.FLEX_START
+        justifyContent = if (theme.toolBar.buttonSpacing <= 0) JustifyContent.SPACE_EVENLY else JustifyContent.FLEX_START
         flexDirection = FlexDirection.ROW_REVERSE
     }
 
@@ -64,7 +64,9 @@ class ButtonsBarUi(
             val button = toolButton(config)
             val size = getButtonSize(config)
             val lParams = FlexboxLayout.LayoutParams(size.first, size.second).apply {
-                marginEnd = ctx.dp(theme.toolBar.buttonSpacing)
+                if (theme.toolBar.buttonSpacing > 0) {
+                    marginEnd = ctx.dp(theme.toolBar.buttonSpacing)
+                }
             }
             root.addView(button, lParams)
         }

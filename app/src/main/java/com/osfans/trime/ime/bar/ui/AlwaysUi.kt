@@ -10,6 +10,7 @@ import android.widget.ViewAnimator
 import androidx.annotation.DrawableRes
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import com.osfans.trime.R
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
@@ -72,7 +73,9 @@ class AlwaysUi(
 
     val hideKeyboardButton = ToolButton(ctx, R.drawable.ic_baseline_arrow_drop_down_24, scope)
 
-    val floatingToggleButton = ToolButton(ctx, R.drawable.ic_baseline_picture_in_picture_alt_24, scope)
+    val floatingToggleButton = ToolButton(ctx, R.drawable.ic_baseline_picture_in_picture_alt_24, scope).apply {
+        isVisible = theme.toolBar.buttons.isEmpty()
+    }
 
     private val rightMostButton =
         ViewAnimator(ctx).apply {

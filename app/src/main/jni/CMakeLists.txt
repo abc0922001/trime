@@ -6,14 +6,21 @@ cmake_minimum_required(VERSION 4.1)
 
 project(trime VERSION 3.0.0)
 
+# Host (MSVC) builds must read UTF-8 sources regardless of the system codepage.
+if(MSVC)
+  add_compile_options(/utf-8)
+endif()
+
 list(PREPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 # strip absolute source paths from debug info for reproducible builds
 add_library(trime-reproducible-build INTERFACE IMPORTED)
 set_target_properties(
   trime-reproducible-build
-  PROPERTIES INTERFACE_COMPILE_OPTIONS
-             "-ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=.")
+  PROPERTIES
+    INTERFACE_COMPILE_OPTIONS
+    "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=.>"
+)
 
 # general options
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
@@ -65,4 +72,6 @@ set(X11Keysym "${CMAKE_SOURCE_DIR}/librime/include")
 
 include(Rime)
 
-add_subdirectory(librime_jni)
+if(ANDROID)
+  add_subdirectory(librime_jni)
+endif()

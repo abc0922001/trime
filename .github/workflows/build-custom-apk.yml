@@ -1,0 +1,204 @@
+# SPDX-FileCopyrightText: 2026 abc0922001
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Build Custom Bopomofo APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - custom/bopomofo
+
+permissions:
+  contents: write
+
+env:
+  CI_NAME: Custom Bopomofo CI
+  BUILD_ABI: arm64-v8a
+  BUILD_VERSION_NAME: 3.3.14-custom.r${{ github.run_number }}
+  CUSTOM_VERSION_CODE: ${{ 20270101 + github.run_number }}
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: 25
+          cache: "gradle"
+
+      - name: Read CMake version and install Ninja
+        id: cmake
+        run: |
+          make cmake-version >> "$GITHUB_OUTPUT"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build binutils
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools build-tools;37.0.0 cmake;${{ steps.cmake.outputs.cmake-version }}'
+
+      - name: Compute host rime_deployer cache key
+        id: host-rime-key
+        run: |
+          LIBRIME_REV="$(git -C app/src/main/jni/librime rev-parse HEAD)"
+          echo "librime-rev=$LIBRIME_REV" >> "$GITHUB_OUTPUT"
+
+      - name: Cache host rime_deployer
+        uses: actions/cache@v6
+        with:
+          path: build/host-rime/rime_deployer
+          key: ${{ runner.os }}-rime-deployer-${{ steps.host-rime-key.outputs.librime-rev }}-${{ hashFiles('app/src/main/jni/CMakeLists.txt', 'app/src/main/jni/cmake/**') }}
+
+      - name: Prebuild custom-rime
+        run: |
+          chmod +x script/prebuild-custom-rime.sh
+          bash script/prebuild-custom-rime.sh
+
+      - name: Run style checks and unit tests
+        run: ./gradlew spotlessCheck :app:testDebugUnitTest
+
+      - name: Calculate JNI cache hash
+        id: cache-hash
+        run: ./gradlew :app:calculateNativeCacheHash
+
+      - name: Restore arm64-v8a JNI cache
+        uses: actions/cache@v6
+        id: jni-cache
+        with:
+          path: app/prebuilt
+          key: ${{ runner.os }}-trime-jni-release-arm64-v8a-${{ steps.cache-hash.outputs.native-cache-hash }}
+
+      - name: Setup release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for var in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!var:-}" ]]; then
+              echo "[ERROR] 缺少必要的 GitHub Secret：$var" >&2
+              exit 1
+            fi
+          done
+          KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$KEYSTORE_PATH"
+          python3 - "$KEYSTORE_PATH" << 'PYEOF'
+          import os, sys
+          def esc(val: str) -> str:
+              return val.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r")
+          lines = [
+              f"storeFile={esc(sys.argv[1])}",
+              f"storePassword={esc(os.environ['KEYSTORE_PASSWORD'])}",
+              f"keyAlias={esc(os.environ['KEY_ALIAS'])}",
+              f"keyPassword={esc(os.environ['KEY_PASSWORD'])}",
+          ]
+          with open("keystore.properties", "w", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          PYEOF
+
+      - name: Build arm64-v8a Release APK
+        run: |
+          make patch-apply
+          ./gradlew :app:assembleRelease
+
+      - name: Save arm64-v8a JNI cache
+        if: ${{ !steps.jni-cache.outputs.cache-hit }}
+        run: |
+          mkdir -p app/prebuilt
+          cp -R app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/. app/prebuilt/
+
+      - name: Verify APK assets, 16KB page alignment, and signature
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          APKS=(app/build/outputs/apk/release/*-arm64-v8a-release.apk)
+          if [[ "${#APKS[@]}" -ne 1 ]]; then
+            echo "[ERROR] 預期產出單一 arm64-v8a Release APK，實際找到：${APKS[*]}" >&2
+            exit 1
+          fi
+          APK="${APKS[0]}"
+          echo "[INFO] 驗證 APK：$APK"
+
+          echo "[INFO] 1) 檢查 assets/ 與 prebuilt build/ 完整性"
+          APK_LIST="$(unzip -l "$APK")"
+          for required in \
+            "assets/checksums.json" \
+            "assets/shared/default.yaml" \
+            "assets/shared/bopomofo_tw.schema.yaml" \
+            "assets/shared/bopomofo_tw.custom.yaml" \
+            "assets/shared/xperia_bopomofo.trime.yaml" \
+            "assets/shared/build/default.yaml" \
+            "assets/shared/build/bopomofo_tw.prism.bin" \
+            "assets/shared/build/bopomofo_tw.extended.table.bin" \
+            "assets/shared/build/bopomofo_tw.extended.reverse.bin" \
+            "assets/shared/opencc/t2tw.json" \
+            "assets/shared/opencc/tw2s.json"; do
+            if ! grep -Fq "$required" <<< "$APK_LIST"; then
+              echo "[ERROR] APK 缺少必要資產：$required" >&2
+              exit 1
+            fi
+          done
+
+          echo "[INFO] 2) 檢查僅含純 arm64-v8a 原生函式庫"
+          LIB_ENTRIES="$(unzip -Z1 "$APK" 'lib/*' || true)"
+          echo "$LIB_ENTRIES"
+          if [[ "$LIB_ENTRIES" != "lib/arm64-v8a/librime_jni.so" ]]; then
+            echo "[ERROR] 非預期的 lib/ 內容：$LIB_ENTRIES" >&2
+            exit 1
+          fi
+
+          echo "[INFO] 3) 檢查 ZIP 16KB 未壓縮頁面邊界對齊"
+          "$ANDROID_HOME/build-tools/37.0.0/zipalign" -c -P 16 -v 4 "$APK"
+
+          echo "[INFO] 4) 檢查 ELF PT_LOAD 16KB 對齊"
+          SO_PATH="$RUNNER_TEMP/librime_jni.so"
+          unzip -p "$APK" "lib/arm64-v8a/librime_jni.so" > "$SO_PATH"
+          readelf -lW "$SO_PATH" | python3 -c '
+          import sys
+          loads = [line.split() for line in sys.stdin if line.lstrip().startswith("LOAD")]
+          if not loads:
+              sys.exit("[ERROR] readelf 未找到任何 PT_LOAD 區段")
+          bad = False
+          for cols in loads:
+              align_hex = cols[-1]
+              val = int(align_hex, 16)
+              if val < 16384:
+                  print(f"[ERROR] PT_LOAD 對齊不足 16KB: {align_hex} ({val} bytes)", file=sys.stderr)
+                  bad = True
+              else:
+                  print(f"[OK] PT_LOAD align = {align_hex} ({val} bytes)")
+          if bad:
+              sys.exit(1)
+          '
+
+          echo "[INFO] 5) 驗證 Release 簽章"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: custom-r${{ github.run_number }}
+          name: "同文注音 v3.3.14-custom.r${{ github.run_number }}"
+          prerelease: false
+          generate_release_notes: true
+          working_directory: app/build/outputs/apk/release/
+          files: |
+            *-arm64-v8a-release.apk
+
+      - name: Cleanup temporary keystore and stop Gradle daemon
+        if: always()
+        run: |
+          rm -f keystore.properties "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/librime_jni.so"
+          ./gradlew --stop || true

@@ -15,7 +15,7 @@ import com.osfans.trime.data.prefs.PreferenceDelegateOwner
 class ThemePrefs(
     sharedPrefs: SharedPreferences,
 ) : PreferenceDelegateOwner(sharedPrefs) {
-    val selectedTheme = string(SELECTED_THEME, "trime")
+    val selectedTheme = string(SELECTED_THEME, DEFAULT_THEME_ID)
 
     val normalModeColor = string(NORMAL_MODE_COLOR, "default")
 
@@ -46,6 +46,7 @@ class ThemePrefs(
     val followSystemDayNight = bool(FOLLOW_SYSTEM_DAY_NIGHT, false)
 
     companion object {
+        const val DEFAULT_THEME_ID = "xperia_bopomofo.trime"
         const val SELECTED_THEME = "selected_theme"
         const val NORMAL_MODE_COLOR = "normal_mode_color"
         const val FOLLOW_SYSTEM_DAY_NIGHT = "follow_system_day_night"

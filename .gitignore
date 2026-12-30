@@ -473,6 +473,17 @@ keystore.properties
 # Project
 app/src/main/assets/checksums.json
 app/src/main/assets/shared/opencc
+app/src/main/assets/shared/default.yaml
+app/src/main/assets/shared/key_bindings.yaml
+app/src/main/assets/shared/punctuation.yaml
+app/src/main/assets/shared/symbols.yaml
+app/src/main/assets/shared/bopomofo_tw.*
+app/src/main/assets/shared/xperia_bopomofo.trime.yaml
+app/src/main/assets/shared/essay.txt
+app/src/main/assets/shared/build/
+custom-rime/build/
+build/host-rime/
+build/rime-prebuild/
 
 # boost
 app/boost-*.tar.xz

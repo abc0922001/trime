@@ -23,10 +23,13 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "com.osfans.trime"
+        applicationId = "com.osfans.trime.custom"
         minSdk = 26
         targetSdk = 37
-        versionCode = 20270101
+        versionCode =
+            (System.getenv("CUSTOM_VERSION_CODE") ?: findProperty("customVersionCode")?.toString())
+                ?.toIntOrNull()
+                ?: 20270101
         versionName = "3.3.14"
 
         buildConfigField("String", "BUILDER", "\"${project.builder}\"")
@@ -185,4 +188,76 @@ configurations {
         // remove Baseline Profile Installer or whatever it is...
         exclude(group = "androidx.profileinstaller", module = "profileinstaller")
     }
+}
+
+val customRimeDir = rootProject.file("custom-rime")
+val sharedAssetsDir = layout.projectDirectory.dir("src/main/assets/shared")
+val rimeDataRoot = layout.projectDirectory.dir("data/rime")
+val syncedRimeAssetNames =
+    listOf(
+        "default.yaml",
+        "key_bindings.yaml",
+        "punctuation.yaml",
+        "symbols.yaml",
+        "bopomofo_tw.schema.yaml",
+        "bopomofo_tw.custom.yaml",
+        "bopomofo_tw.extended.dict.yaml",
+        "bopomofo_tw.taiwan.dict.yaml",
+        "bopomofo_tw.personal.dict.yaml",
+        "xperia_bopomofo.trime.yaml",
+        "essay.txt",
+        "build",
+    )
+
+val syncCustomRimeAssets =
+    tasks.register("syncCustomRimeAssets") {
+        inputs.dir(customRimeDir).optional()
+        inputs.file(rimeDataRoot.file("essay/essay.txt")).optional()
+        outputs.dir(sharedAssetsDir)
+        doLast {
+            val dest = sharedAssetsDir.asFile
+            dest.mkdirs()
+            syncedRimeAssetNames.forEach { name ->
+                dest.resolve(name).deleteRecursively()
+            }
+            if (customRimeDir.isDirectory) {
+                customRimeDir.listFiles()?.forEach { entry ->
+                    if (entry.isFile && (entry.extension == "yaml" || entry.extension == "txt")) {
+                        entry.copyTo(dest.resolve(entry.name), overwrite = true)
+                    }
+                }
+                val prebuiltDir = customRimeDir.resolve("build")
+                if (prebuiltDir.isDirectory) {
+                    val destBuild = dest.resolve("build")
+                    destBuild.mkdirs()
+                    prebuiltDir.listFiles()?.forEach { entry ->
+                        if (entry.isFile) {
+                            entry.copyTo(destBuild.resolve(entry.name), overwrite = true)
+                        }
+                    }
+                }
+            }
+            listOf(
+                rimeDataRoot.file("essay/essay.txt").asFile,
+            ).forEach { src ->
+                if (src.isFile) {
+                    src.copyTo(dest.resolve(src.name), overwrite = true)
+                }
+            }
+        }
+    }
+
+val cleanCustomRimeAssets =
+    tasks.register<Delete>("cleanCustomRimeAssets") {
+        syncedRimeAssetNames.forEach { name ->
+            delete(sharedAssetsDir.file(name))
+        }
+    }
+
+tasks.matching { it.name == "generateDataChecksums" }.configureEach {
+    dependsOn(syncCustomRimeAssets)
+}
+
+tasks.matching { it.name == "clean" }.configureEach {
+    dependsOn(cleanCustomRimeAssets)
 }

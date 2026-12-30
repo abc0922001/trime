@@ -71,6 +71,7 @@ object DataManager {
                 .getOrElse { DataChecksums("", emptyMap()) }
 
         val newChecksums = appContext.assets.dataChecksums()
+        val checksumChanged = oldChecksums.sha256 != newChecksums.sha256
 
         DataDiff.diff(oldChecksums, newChecksums).sortedByDescending { it.ordinal }.forEach {
             Timber.d("Diff: $it")
@@ -89,6 +90,10 @@ object DataManager {
             it.write(serializeDataChecksums(newChecksums))
         }
 
+        if (checksumChanged || !hasPrecompiledArtifacts(stagingDir)) {
+            syncPrebuiltToStaging(prebuiltDataDir, stagingDir)
+        }
+
         Timber.d("Synced!")
     }
 
@@ -101,5 +106,39 @@ object DataManager {
         }
     }
 
-    private fun removePath(path: String) = FileUtils.delete(externalFilesDir.resolve(path))
+    private fun removePath(path: String): Result<Unit> {
+        val target = externalFilesDir.resolve(path)
+        if (isProtectedUserPath(userDataDir, target)) {
+            Timber.w("Refusing to delete protected user path: ${target.path}")
+            return Result.success(Unit)
+        }
+        return FileUtils.delete(target)
+    }
+}
+
+internal fun hasPrecompiledArtifacts(staging: File): Boolean = File(staging, "default.yaml").isFile && File(staging, "bopomofo_tw.prism.bin").isFile
+
+internal fun syncPrebuiltToStaging(
+    prebuiltDir: File,
+    staging: File,
+) {
+    if (!prebuiltDir.isDirectory) return
+    staging.mkdirs()
+    prebuiltDir.listFiles()?.forEach { entry ->
+        if (entry.isFile) {
+            entry.copyTo(File(staging, entry.name), overwrite = true)
+        }
+    }
+}
+
+internal fun isProtectedUserPath(
+    protectedUserDataDir: File,
+    target: File,
+): Boolean {
+    val userPath = runCatching { protectedUserDataDir.canonicalFile.toPath() }.getOrElse { return true }
+    val targetPath = runCatching { target.canonicalFile.toPath() }.getOrElse { return true }
+    if (userPath == targetPath || userPath.startsWith(targetPath)) return true
+    if (!targetPath.startsWith(userPath)) return false
+    val stagingPath = userPath.resolve("build")
+    return !targetPath.startsWith(stagingPath)
 }

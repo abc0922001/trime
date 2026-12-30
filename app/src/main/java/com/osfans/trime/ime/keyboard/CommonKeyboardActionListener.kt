@@ -39,7 +39,9 @@ import com.osfans.trime.util.buildIntentFromArgument
 import com.osfans.trime.util.customFormatDateTime
 import com.osfans.trime.util.isAsciiPrintable
 import com.osfans.trime.util.toast
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.kodein.di.DI
 import org.kodein.di.DIAware
 import org.kodein.di.instance
@@ -127,7 +129,17 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                 val text = action.getText(sourceKeyboard)
                 val shouldHandle = when {
                     action.commit.isNotEmpty() -> {
-                        service.commitText(action.commit)
+                        val commitStr = action.commit
+                        if (rime.run { statusCached }.isComposing) {
+                            service.postRimeJob {
+                                commitComposition()
+                                withContext(Dispatchers.Main.immediate) {
+                                    service.commitText(commitStr)
+                                }
+                            }
+                        } else {
+                            service.commitText(commitStr)
+                        }
                         false
                     }
 

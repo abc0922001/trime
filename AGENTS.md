@@ -1,0 +1,47 @@
+# AGENTS.md — 專案維護與 AI 交接手冊
+
+本分支（`custom/bopomofo`）將 Trime 改造成「0 部署、安裝即打字」的客製化個人台灣正體大千注音輸入法，並透過 GitHub Actions 自動建置與發布純 `arm64-v8a` Release APK。
+
+## 核心架構與決策
+
+1. **單一設定來源（`custom-rime/`）**
+   - 所有純文字 Rime 設定、注音方案、台灣／個人詞庫與客製主題皆集中於 `custom-rime/`。
+   - Gradle 任務 `syncCustomRimeAssets` 會在 `generateDataChecksums` 之前自動將 `custom-rime/`、`app/data/rime/essay/` 與預編譯 `custom-rime/build/` 同步進 `app/src/main/assets/shared/`（皆列於 `.gitignore`）。
+   - **禁止**在 `app/src/main/assets/` 建立 `rime/` 目錄；`DataManager` 的差異刪除邏輯採遞迴刪除，若追蹤 `assets/rime/` 可能會誤刪使用者資料。
+
+2. **0 部署與 `*.userdb/` 升級保護**
+   - `AppPrefs.Profile.dataStorageMode` 預設改為 `DataStorageMode.APP_STORAGE`，免除首次啟動外部 SAF 資料夾授權阻擋。
+   - `UserDataManager.SCHEMA_LIST_CUSTOM_PATCH` 預設寫入 `bopomofo_tw`，並自動升級僅含舊版預設 `pinyin_simp` 模板的 `default.custom.yaml`。
+   - `DataManager.sync()` 在 checksum 變更或 `rime/build/` 缺檔時，僅將 `shared/build/*` 逐檔覆寫複製至 `rime/build/`，讓 `librime` 啟動比對 CRC32 吻合後直接跳過編譯。
+   - `DataManager.isProtectedUserPath()` 與 `removePath()` 硬性禁止刪除 `rime/` 本身以及 `build/` 以外的任何路徑（`*.userdb/`、`user.yaml`、`installation.yaml`、`sync/`）。
+
+3. **主題 `configId` 與 YAML 規範（踩坑注意）**
+   - `ThemeFilesManager.listThemes()` 使用 `File.nameWithoutExtension` 取得 `configId`，因此 `xperia_bopomofo.trime.yaml` 的 `configId` 是 **`xperia_bopomofo.trime`**（非 `xperia_bopomofo`）。
+   - `ThemeDiagnostics.lint()` 會檢查 `Theme.TOP_LEVEL_KEYS` 與 `GeneralStyle.KNOWN_KEYS`：勿新增頂層自訂鍵（如 `colors:`、`height:`）或已棄用的 `style/preview_*` 欄位。
+   - `ButtonsBarUi` 使用 `FlexDirection.ROW_REVERSE` 排列 `buttons.drop(1)`，`AlwaysUi` 將 `primary_button` 放最左、`buttons[0]` 放最右。若主題有自訂 `tool_bar.buttons`，`AlwaysUi` 會自動隱藏硬編碼的懸浮切換鍵。
+   - `tool_bar` 的 `ic@...` 圖示名與 `KeyView` 皆會轉為 `cmd_<name>` 查詢 `CommunityMaterial` enum，調整圖示後務必執行 `XperiaBopomofoThemeTest`。
+
+4. **大千注音 `speller/algebra` 注意事項**
+   - `bopomofo_tw.schema.yaml` 在 `pinyin_to_zhuyin` 之後、`free_order`/`abbreviation` 之前插入原生注音正規化規則，使用完整 Unicode 區間 `[ㄅ-ㄩ]`（`U+3105`–`U+3129`），**切勿**誤寫成 `[ㄅ-ㄦ]`（會漏掉介音 `ㄧㄨㄩ`）。
+   - `bopomofo_tw.custom.yaml` 的 `speller/algebra/+` 在 `xlit` 之後執行（已轉為大千鍵位碼）；因 `ㄥ` 對應 `/`，正則分隔符必須用 `|`。
+
+5. **中英數混打順序**
+   - `CommonKeyboardActionListener` 處理 `action.commit` 時，若 `statusCached.isComposing` 為 `true`，會先透過 `postRimeJob` 執行 `commitComposition()` 再於主執行緒呼叫 `commitText()`，避免滑動直出的英數或標點跑在未上屏注音之前。
+
+6. **16KB Page Size 與 `applicationId`**
+   - `applicationId` 為 `com.osfans.trime.custom`（與官方 Trime 共存），顯示名稱為「同文注音」。
+   - `NativeAppConventionPlugin.kt` 設為 `useLegacyPackaging = false`；`app/src/main/jni/librime_jni/CMakeLists.txt` 加上 `"LINKER:-z,max-page-size=16384"`。
+
+7. **CI/CD 與 Obtainium**
+   - `.github/workflows/build-custom-apk.yml` 僅在 `custom/bopomofo` push 或手動 `workflow_dispatch` 時於 `ubuntu-latest` 執行，建置純 `arm64-v8a` Release APK。
+   - `script/prebuild-custom-rime.sh` 以 `app/src/main/jni` 同源 `librime` 編譯主機端 `rime_deployer` 預編譯 `custom-rime/`，並檢查零錯誤日誌。
+   - 簽章沿用 GitHub Secrets：`KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`；Release Tag 為遞增的 `custom-r${{ github.run_number }}`（不覆蓋固定 Tag）。
+   - 上游多平台 `.github/workflows/commit-ci.yml` 已限制為 `github.repository == 'osfans/trime'`。
+
+## 常用本機驗證指令
+
+```powershell
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+.\gradlew.bat spotlessCheck :app:testDebugUnitTest
+.\gradlew.bat :app:syncCustomRimeAssets :app:generateDataChecksums
+```

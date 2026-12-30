@@ -12,9 +12,11 @@ env:
   CI_NAME: Commit CI
 jobs:
   check:
+    if: ${{ github.repository == 'osfans/trime' }}
     uses: ./.github/workflows/check-ci.yml
 
   build:
+    if: ${{ github.repository == 'osfans/trime' }}
     needs: check
     runs-on: ${{ matrix.os }}
     strategy:

@@ -11,7 +11,7 @@ add_library(rime_jni SHARED ${RIME_JNI_SOURCES})
 
 # for reproducible build; GNU hash is enough above API 22
 target_link_libraries(rime_jni PRIVATE rime-static ${Opencc_LIBRARY})
-target_link_options(rime_jni PRIVATE "LINKER:--build-id=none")
+target_link_options(rime_jni PRIVATE "LINKER:--build-id=none" "LINKER:-z,max-page-size=16384")
 
 target_include_directories(rime_jni PRIVATE
   "${CMAKE_BINARY_DIR}/librime/src"

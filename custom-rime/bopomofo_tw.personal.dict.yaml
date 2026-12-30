@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 abc0922001
+# SPDX-License-Identifier: GPL-3.0-or-later
+# encoding: utf-8
+#
+# 個人專屬注音詞庫（直接支援原生注音符號撰寫）
+# 格式：詞條<TAB>以空白分隔的注音<TAB>權重
+# 一聲可省略聲調記號，輕聲「˙」置於音節前後皆可。
+# 修改此檔並 push 至 custom/bopomofo 分支後，CI 會自動重新預編譯詞庫並發布新版 APK。
+
+---
+name: bopomofo_tw.personal
+version: "1.0"
+sort: by_weight
+...
+台灣	ㄊㄞˊ ㄨㄢ	5000
+台積電	ㄊㄞˊ ㄐㄧ ㄉㄧㄢˋ	5000
+同文注音	ㄊㄨㄥˊ ㄨㄣˊ ㄓㄨˋ ㄧㄣ	5000

@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2026 abc0922001
+# SPDX-License-Identifier: GPL-3.0-or-later
+# encoding: utf-8
+#
+# 大千注音客製化補丁設定
+# 注意：speller/algebra/+ 會在 xlit 之後執行，此時拼寫已轉為大千鍵位碼：
+#   聲母：ㄅ=1 ㄆ=q ㄇ=a ㄈ=z ㄉ=2 ㄊ=w ㄋ=s ㄌ=x ㄍ=e ㄎ=d ㄏ=c
+#         ㄐ=r ㄑ=f ㄒ=v ㄓ=5 ㄔ=t ㄕ=g ㄖ=b ㄗ=y ㄘ=h ㄙ=n
+#   介音：ㄧ=u ㄨ=j ㄩ=m
+#   韻母：ㄚ=8 ㄛ=i ㄜ=k ㄝ=, ㄞ=9 ㄟ=o ㄠ=l ㄡ=. ㄢ=0 ㄣ=p ㄤ=; ㄥ=/ ㄦ=-
+#   聲調：一聲=空白  二聲=6  三聲=3  四聲=4  輕聲=7
+# 因「ㄥ」對應字元「/」，正規表示式請一律使用「|」作為分隔符。
+
+patch:
+  translator/enable_correction: true
+  translator/spelling_hints: 0
+
+  # 若需開啟台灣常見模糊音或大千鍵盤鄰鍵誤觸容錯，請移除下方對應行的註解後 push，
+  # CI 會自動重新預編譯 prism.bin。
+  # speller/algebra/+:
+  #   # --- 台灣常見模糊音 ---
+  #   # ㄢ (0) <-> ㄤ (;)
+  #   - derive|0([ 6347]?)$|;$1|
+  #   - derive|;([ 6347]?)$|0$1|
+  #   # ㄣ (p) <-> ㄥ (/)
+  #   - derive|p([ 6347]?)$|/$1|
+  #   - derive|/([ 6347]?)$|p$1|
+  #   # ㄓ (5) <-> ㄗ (y)
+  #   - derive|^5|y|
+  #   - derive|^y|5|
+  #   # ㄔ (t) <-> ㄘ (h)
+  #   - derive|^t|h|
+  #   - derive|^h|t|
+  #   # ㄕ (g) <-> ㄙ (n)
+  #   - derive|^g|n|
+  #   - derive|^n|g|
+  #   # ㄋ (s) <-> ㄌ (x)
+  #   - derive|^s|x|
+  #   - derive|^x|s|
+  #   # ㄈ (z) <-> ㄏ (c)
+  #   - derive|^z|c|
+  #   - derive|^c|z|
+  #   # ㄜ (k) <-> ㄦ (-)
+  #   - derive|k([ 6347]?)$|-$1|
+  #   - derive|-([ 6347]?)$|k$1|
+  #   # --- 大千鍵盤常見鄰鍵誤觸 ---
+  #   # ˇ (3) <-> ˋ (4)
+  #   - derive|3$|4|
+  #   - derive|4$|3|
+  #   # ˊ (6) <-> ˙ (7)
+  #   - derive|6$|7|
+  #   - derive|7$|6|
+  #   # ㄚ (8) <-> ㄞ (9)
+  #   - derive|8([ 6347]?)$|9$1|
+  #   - derive|9([ 6347]?)$|8$1|
+  #   # ㄧ (u) <-> ㄛ (i)
+  #   - derive|u|i|
+  #   - derive|i|u|

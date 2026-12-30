@@ -39,10 +39,16 @@ object UserDataManager {
 
     private const val DEFAULT_CUSTOM_FILE_NAME = "default.custom.yaml"
 
-    private const val SCHEMA_LIST_CUSTOM_PATCH = """
+    private const val LEGACY_PINYIN_SIMP_PATCH = """
       patch:
         schema_list:
           - schema: pinyin_simp
+    """
+
+    private const val SCHEMA_LIST_CUSTOM_PATCH = """
+      patch:
+        schema_list:
+          - schema: bopomofo_tw
     """
 
     private val lock = Mutex()
@@ -134,8 +140,13 @@ object UserDataManager {
      */
     fun ensureDefaultCustomConfig() {
         val custom = File(userDataDir, DEFAULT_CUSTOM_FILE_NAME)
-        if (!custom.exists() && custom.createNewFile()) {
-            custom.writeText(SCHEMA_LIST_CUSTOM_PATCH.trimIndent())
+        val targetPatch = SCHEMA_LIST_CUSTOM_PATCH.trimIndent()
+        val legacyPatch = LEGACY_PINYIN_SIMP_PATCH.trimIndent()
+        if (!custom.exists()) {
+            custom.parentFile?.mkdirs()
+            custom.writeText(targetPatch)
+        } else if (custom.readText().trim() == legacyPatch) {
+            custom.writeText(targetPatch)
         }
     }
 

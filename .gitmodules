@@ -29,3 +29,9 @@
 [submodule "pinyin-simp"]
 	path = app/data/rime/pinyin-simp
 	url = https://github.com/rime/rime-pinyin-simp
+[submodule "app/data/rime/essay"]
+	path = app/data/rime/essay
+	url = https://github.com/rime/rime-essay.git
+[submodule "app/data/rime/bopomofo"]
+	path = app/data/rime/bopomofo
+	url = https://github.com/rime/rime-bopomofo.git

@@ -1,0 +1,611 @@
+# SPDX-FileCopyrightText: 2026 abc0922001
+# SPDX-License-Identifier: GPL-3.0-or-later
+# encoding: utf-8
+#
+# Xperia 風格 41 鍵大千注音深色主題（Material 3 / Gboard 高對比深灰黑 + #CDBB83 點綴色）
+# 對應 Theme.kt config_version 3.0 規格；注意 configId 為 "xperia_bopomofo.trime"。
+
+config_version: "3.0"
+name: "Xperia 大千注音"
+author: "abc0922001"
+description: "經典 41 鍵大千注音佈局（11-10-10-11-7），支援 26 鍵上下滑直出英文字母與頂部 7 鍵工具列。"
+
+style:
+  auto_caps: false
+  candidate_border: 0
+  candidate_border_round: 8
+  candidate_corner_radius: 8
+  candidate_padding: 8
+  candidate_spacing: 0.0
+  candidate_text_size: 19
+  candidate_text_vertical_bias: 0.5
+  candidate_view_height: 32
+  comment_height: 10
+  comment_position: right
+  comment_text_size: 10
+  comment_vertical_bias: 0.0
+  enter_label_mode: 2
+  enter_labels:
+    go: "前往"
+    done: "完成"
+    next: "下一個"
+    pre: "上一個"
+    search: "搜尋"
+    send: "傳送"
+    default: "輸入"
+  horizontal_gap: 5
+  key_border: 0
+  key_height: 48
+  key_long_text_size: 14
+  key_text_size: 21
+  key_width: 10.0
+  key_symbol_offset_x: 0
+  key_symbol_offset_y: 2
+  key_text_offset_x: 0
+  key_text_offset_y: 2
+  keyboard_height: 256
+  keyboard_height_land: 196
+  keyboard_padding: 2
+  keyboard_padding_bottom: 4
+  keyboard_padding_land: 32
+  keyboard_padding_land_bottom: 2
+  keyboard_padding_left: 2
+  keyboard_padding_right: 2
+  label_text_size: 18
+  popup_bottom_margin: 64
+  popup_height: 46
+  popup_key_height: 44
+  popup_text_size: 22
+  popup_width: 38
+  reset_ascii_mode_on_focus_change: false
+  round_corner: 10
+  shadow_radius: 0.0
+  symbol_text_size: 9.5
+  vertical_gap: 7
+
+preedit:
+  horizontal_padding: 10
+  top_start_radius: 8
+  top_end_radius: 8
+  foreground:
+    font_size: 16
+
+window:
+  insets:
+    vertical: 4
+    horizontal: 6
+  item_padding:
+    horizontal: 6
+  corner_radius: 8
+  foreground:
+    label_font_size: 14
+    text_font_size: 18
+    comment_font_size: 12
+
+fallback_colors:
+  candidate_text_color: text_color
+
+preset_color_schemes:
+  default:
+    name: "深灰曜金"
+    author: "abc0922001"
+    back_color: "#141518"
+    root_background: "#141518"
+    keyboard_back_color: "#141518"
+    keyboard_background: "#141518"
+    candidate_background: "#141518"
+    liquid_keyboard_background: "#141518"
+    border_color: "#141518"
+    candidate_separator_color: "#23252A"
+    text_color: "#ECEEEF"
+    text_back_color: "#1E2025"
+    candidate_text_color: "#ECEEEF"
+    comment_text_color: "#8A8E96"
+    label_color: "#8A8E96"
+    hilited_text_color: "#CDBB83"
+    hilited_back_color: "#24262B"
+    hilited_candidate_back_color: "#CDBB83"
+    hilited_candidate_text_color: "#18191B"
+    hilited_comment_text_color: "#2B2D31"
+    hilited_label_color: "#18191B"
+    hilited_candidate_button_color: "#2C2F37"
+    key_back_color: "#24262B"
+    key_border_color: "#24262B"
+    key_text_color: "#ECEEEF"
+    key_symbol_color: "#8A8E96"
+    hilited_key_back_color: "#3A3D45"
+    hilited_key_border_color: "#3A3D45"
+    hilited_key_text_color: "#FFFFFF"
+    hilited_key_symbol_color: "#CDBB83"
+    off_key_back_color: "#1B1D22"
+    off_key_border_color: "#1B1D22"
+    off_key_text_color: "#C9CCD1"
+    off_key_symbol_color: "#8A8E96"
+    hilited_off_key_back_color: "#32353D"
+    hilited_off_key_border_color: "#32353D"
+    hilited_off_key_text_color: "#FFFFFF"
+    hilited_off_key_symbol_color: "#CDBB83"
+    on_key_back_color: "#CDBB83"
+    on_key_border_color: "#CDBB83"
+    on_key_text_color: "#18191B"
+    on_key_symbol_color: "#18191B"
+    hilited_on_key_back_color: "#DFCFA0"
+    hilited_on_key_border_color: "#DFCFA0"
+    hilited_on_key_text_color: "#18191B"
+    hilited_on_key_symbol_color: "#18191B"
+    popup_back_color: "#32353D"
+    popup_text_color: "#CDBB83"
+    hilited_popup_back_color: "#CDBB83"
+    hilited_popup_text_color: "#18191B"
+    long_text_back_color: "#24262B"
+    long_text_color: "#ECEEEF"
+    shadow_color: "#000000"
+    enter_back_color: "#CDBB83"
+    enter_text_color: "#18191B"
+    enter_hl_back_color: "#DFCFA0"
+    accent_func_text_color: "#CDBB83"
+
+# 頂部工具列（視覺由左至右 7 鍵）：
+# 設定 | 語音 | 繁 | ← | → | 編輯/方向面板 | 收起鍵盤
+# 注意：AlwaysUi 將 primary_button 放最左側，buttons[0] 放最右側，
+# buttons[1..] 以 FlexDirection.ROW_REVERSE 由右向左排列。
+tool_bar:
+  button_spacing: 0
+  back_style: "ic@arrow_left"
+  primary_button:
+    size: [42, 38]
+    background:
+      type: circle
+      normal: "#00000000"
+      highlight: hilited_candidate_button_color
+      vertical_inset: 3
+      horizontal_inset: 3
+    foreground:
+      style: "ic@cog_outline"
+      normal: candidate_text_color
+      highlight: "#CDBB83"
+      font_size: 20
+      padding: 8
+    action: Settings
+  buttons:
+    # 7. 收起鍵盤（最右側）
+    - size: [42, 38]
+      background:
+        type: circle
+        normal: "#00000000"
+        highlight: hilited_candidate_button_color
+        vertical_inset: 3
+        horizontal_inset: 3
+      foreground:
+        style: "ic@chevron_down"
+        normal: candidate_text_color
+        highlight: "#CDBB83"
+        font_size: 22
+        padding: 8
+      action: Hide
+    # 6. 編輯／方向面板
+    - size: [42, 38]
+      background:
+        type: circle
+        normal: "#00000000"
+        highlight: hilited_candidate_button_color
+        vertical_inset: 3
+        horizontal_inset: 3
+      foreground:
+        style: "ic@arrow_all"
+        normal: candidate_text_color
+        highlight: "#CDBB83"
+        font_size: 19
+        padding: 8
+      action: Keyboard_editor
+    # 5. 右移游標（長按連發）
+    - size: [42, 38]
+      background:
+        type: circle
+        normal: "#00000000"
+        highlight: hilited_candidate_button_color
+        vertical_inset: 3
+        horizontal_inset: 3
+      foreground:
+        style: "→"
+        normal: candidate_text_color
+        highlight: "#CDBB83"
+        font_size: 19
+        padding: 6
+      action: Right
+    # 4. 左移游標（長按連發）
+    - size: [42, 38]
+      background:
+        type: circle
+        normal: "#00000000"
+        highlight: hilited_candidate_button_color
+        vertical_inset: 3
+        horizontal_inset: 3
+      foreground:
+        style: "←"
+        normal: candidate_text_color
+        highlight: "#CDBB83"
+        font_size: 19
+        padding: 6
+      action: Left
+    # 3. 繁簡切換（預設顯示「繁」，與 simplification 開關雙向聯動）
+    - size: [42, 38]
+      background:
+        type: circle
+        normal: "#00000000"
+        highlight: hilited_candidate_button_color
+        vertical_inset: 3
+        horizontal_inset: 3
+      foreground:
+        option_styles: ["繁", "簡"]
+        normal: accent_func_text_color
+        highlight: "#FFFFFF"
+        font_size: 16
+        padding: 6
+      action: Henkan
+    # 2. 語音輸入
+    - size: [42, 38]
+      background:
+        type: circle
+        normal: "#00000000"
+        highlight: hilited_candidate_button_color
+        vertical_inset: 3
+        horizontal_inset: 3
+      foreground:
+        style: "ic@microphone_outline"
+        normal: candidate_text_color
+        highlight: "#CDBB83"
+        font_size: 20
+        padding: 8
+      action: VOICE_ASSIST
+
+preset_keys:
+  Settings: { label: "設定", send: SETTINGS, functional: true }
+  VOICE_ASSIST: { label: "語音", send: VOICE_ASSIST, functional: true }
+  Hide: { label: "收起", send: BACK, functional: true }
+  Menu: { label: "方案", send: MENU, functional: true }
+  Shift_L: { label: "⇧", send: Shift_L, shift_lock: click, functional: true }
+  BackSpace: { label: "⌫", send: BackSpace, repeatable: true, functional: true }
+  Return: { label: enter_labels, send: Return, functional: true }
+  Return1: { label: "↵", send: Return, functional: true }
+  space: { label: " ", send: space, repeatable: false, functional: false, slide_cursor: true }
+  space1: { label: "空白", send: space, repeatable: false, functional: true }
+  Left: { label: "←", send: Left, repeatable: true, functional: true }
+  Right: { label: "→", send: Right, repeatable: true, functional: true }
+  Up: { label: "↑", send: Up, repeatable: true, functional: true }
+  Down: { label: "↓", send: Down, repeatable: true, functional: true }
+  Home: { label: "行首", send: Home, functional: true }
+  End: { label: "行尾", send: End, functional: true }
+  select_all: { label: "全選", send: Control+a, functional: true }
+  cut: { label: "剪下", send: Control+x, functional: true }
+  copy: { label: "複製", send: Control+c, functional: true }
+  paste: { label: "貼上", send: Control+v, functional: true }
+  undo: { label: "復原", send: Control+z, functional: true }
+  redo: { label: "重做", send: Control+Shift+z, functional: true }
+  Henkan: { toggle: simplification, send: SWITCH_CHARSET, states: ["繁", "簡"], functional: true }
+  Keyboard_default: { label: "注音", send: Eisu_toggle, select: .default, functional: true }
+  Keyboard_letter: { label: "ABC", send: Eisu_toggle, select: letter, functional: true }
+  Keyboard_symbols: { label: "?!@", send: Eisu_toggle, select: symbols, functional: true }
+  Keyboard_number: { label: "123", send: Eisu_toggle, select: number, functional: true }
+  Keyboard_editor: { label: "編輯", send: Eisu_toggle, select: editor, functional: true }
+  liquid_keyboard_emoji: { label: "ic@emoticon_happy_outline", send: FUNCTION, command: liquid_keyboard, option: "emoji", functional: true }
+  liquid_keyboard_exit: { label: "返回", send: FUNCTION, command: liquid_keyboard, option: "-1", functional: true }
+  liquid_keyboard_switch: { label: "更多", send: FUNCTION, command: liquid_keyboard, option: "更多", functional: true }
+  clipboard_window: { label: "剪貼", send: FUNCTION, command: clipboard_window, option: "0", functional: true }
+
+preset_keyboards:
+  default:
+    name: "大千注音 41 鍵"
+    author: "abc0922001"
+    ascii_mode: 0
+    ascii_keyboard: letter
+    reset_ascii_mode: false
+    lock: true
+    width: 10
+    height: 48
+    columns: 30
+    keys:
+      # 第一列（11 鍵：ㄅ ㄉ ˇ ˋ ㄓ ˊ ˙ ㄚ ㄞ ㄢ ㄦ；上滑直接上屏數字 1–0 與 -）
+      - { label: "ㄅ", label_symbol: "1", click: "1", swipe_up: { commit: "1", label: "1" }, width: 9.09 }
+      - { label: "ㄉ", label_symbol: "2", click: "2", swipe_up: { commit: "2", label: "2" }, width: 9.09 }
+      - { label: "ˇ", label_symbol: "3", click: "3", swipe_up: { commit: "3", label: "3" }, width: 9.09 }
+      - { label: "ˋ", label_symbol: "4", click: "4", swipe_up: { commit: "4", label: "4" }, width: 9.09 }
+      - { label: "ㄓ", label_symbol: "5", click: "5", swipe_up: { commit: "5", label: "5" }, width: 9.09 }
+      - { label: "ˊ", label_symbol: "6", click: "6", swipe_up: { commit: "6", label: "6" }, width: 9.09 }
+      - { label: "˙", label_symbol: "7", click: "7", swipe_up: { commit: "7", label: "7" }, width: 9.09 }
+      - { label: "ㄚ", label_symbol: "8", click: "8", swipe_up: { commit: "8", label: "8" }, width: 9.09 }
+      - { label: "ㄞ", label_symbol: "9", click: "9", swipe_up: { commit: "9", label: "9" }, width: 9.09 }
+      - { label: "ㄢ", label_symbol: "0", click: "0", swipe_up: { commit: "0", label: "0" }, width: 9.09 }
+      - { label: "ㄦ", label_symbol: "-", click: "-", swipe_up: { commit: "-", label: "-" }, width: 9.1 }
+
+      # 第二列（10 鍵：q–p；上滑直出大寫 Q–P，下滑直出小寫 q–p）
+      - { label: "ㄆ", label_symbol: "q", click: q, swipe_up: { commit: "Q", label: "Q" }, swipe_down: { commit: "q", label: "q" }, width: 10 }
+      - { label: "ㄊ", label_symbol: "w", click: w, swipe_up: { commit: "W", label: "W" }, swipe_down: { commit: "w", label: "w" }, width: 10 }
+      - { label: "ㄍ", label_symbol: "e", click: e, swipe_up: { commit: "E", label: "E" }, swipe_down: { commit: "e", label: "e" }, width: 10 }
+      - { label: "ㄐ", label_symbol: "r", click: r, swipe_up: { commit: "R", label: "R" }, swipe_down: { commit: "r", label: "r" }, width: 10 }
+      - { label: "ㄔ", label_symbol: "t", click: t, swipe_up: { commit: "T", label: "T" }, swipe_down: { commit: "t", label: "t" }, width: 10 }
+      - { label: "ㄗ", label_symbol: "y", click: y, swipe_up: { commit: "Y", label: "Y" }, swipe_down: { commit: "y", label: "y" }, width: 10 }
+      - { label: "ㄧ", label_symbol: "u", click: u, swipe_up: { commit: "U", label: "U" }, swipe_down: { commit: "u", label: "u" }, width: 10 }
+      - { label: "ㄛ", label_symbol: "i", click: i, swipe_up: { commit: "I", label: "I" }, swipe_down: { commit: "i", label: "i" }, width: 10 }
+      - { label: "ㄟ", label_symbol: "o", click: o, swipe_up: { commit: "O", label: "O" }, swipe_down: { commit: "o", label: "o" }, width: 10 }
+      - { label: "ㄣ", label_symbol: "p", click: p, swipe_up: { commit: "P", label: "P" }, swipe_down: { commit: "p", label: "p" }, width: 10 }
+
+      # 第三列（10 鍵：a–l 與 ;；a–l 上滑大寫、下滑小寫）
+      - { label: "ㄇ", label_symbol: "a", click: a, swipe_up: { commit: "A", label: "A" }, swipe_down: { commit: "a", label: "a" }, width: 10 }
+      - { label: "ㄋ", label_symbol: "s", click: s, swipe_up: { commit: "S", label: "S" }, swipe_down: { commit: "s", label: "s" }, width: 10 }
+      - { label: "ㄎ", label_symbol: "d", click: d, swipe_up: { commit: "D", label: "D" }, swipe_down: { commit: "d", label: "d" }, width: 10 }
+      - { label: "ㄑ", label_symbol: "f", click: f, swipe_up: { commit: "F", label: "F" }, swipe_down: { commit: "f", label: "f" }, width: 10 }
+      - { label: "ㄕ", label_symbol: "g", click: g, swipe_up: { commit: "G", label: "G" }, swipe_down: { commit: "g", label: "g" }, width: 10 }
+      - { label: "ㄘ", label_symbol: "h", click: h, swipe_up: { commit: "H", label: "H" }, swipe_down: { commit: "h", label: "h" }, width: 10 }
+      - { label: "ㄨ", label_symbol: "j", click: j, swipe_up: { commit: "J", label: "J" }, swipe_down: { commit: "j", label: "j" }, width: 10 }
+      - { label: "ㄜ", label_symbol: "k", click: k, swipe_up: { commit: "K", label: "K" }, swipe_down: { commit: "k", label: "k" }, width: 10 }
+      - { label: "ㄠ", label_symbol: "l", click: l, swipe_up: { commit: "L", label: "L" }, swipe_down: { commit: "l", label: "l" }, width: 10 }
+      - { label: "ㄤ", label_symbol: ";", click: ";", swipe_up: { commit: ":", label: ":" }, swipe_down: { commit: ";", label: ";" }, width: 10 }
+
+      # 第四列（11 鍵：?!@ 符號鍵 + ㄈ ㄌ ㄏ ㄒ ㄖ ㄙ ㄩ ㄝ ㄡ ㄥ）
+      - { label: "?!@", click: Keyboard_symbols, width: 10, key_text_size: 13, key_text_color: accent_func_text_color }
+      - { label: "ㄈ", label_symbol: "z", click: z, swipe_up: { commit: "Z", label: "Z" }, swipe_down: { commit: "z", label: "z" }, width: 9 }
+      - { label: "ㄌ", label_symbol: "x", click: x, swipe_up: { commit: "X", label: "X" }, swipe_down: { commit: "x", label: "x" }, width: 9 }
+      - { label: "ㄏ", label_symbol: "c", click: c, swipe_up: { commit: "C", label: "C" }, swipe_down: { commit: "c", label: "c" }, width: 9 }
+      - { label: "ㄒ", label_symbol: "v", click: v, swipe_up: { commit: "V", label: "V" }, swipe_down: { commit: "v", label: "v" }, width: 9 }
+      - { label: "ㄖ", label_symbol: "b", click: b, swipe_up: { commit: "B", label: "B" }, swipe_down: { commit: "b", label: "b" }, width: 9 }
+      - { label: "ㄙ", label_symbol: "n", click: n, swipe_up: { commit: "N", label: "N" }, swipe_down: { commit: "n", label: "n" }, width: 9 }
+      - { label: "ㄩ", label_symbol: "m", click: m, swipe_up: { commit: "M", label: "M" }, swipe_down: { commit: "m", label: "m" }, width: 9 }
+      - { label: "ㄝ", label_symbol: ",", click: ",", swipe_up: { commit: "<", label: "<" }, swipe_down: { commit: ",", label: "," }, width: 9 }
+      - { label: "ㄡ", label_symbol: ".", click: ".", swipe_up: { commit: ">", label: ">" }, swipe_down: { commit: ".", label: "." }, width: 9 }
+      - { label: "ㄥ", label_symbol: "/", click: "/", swipe_up: { commit: "?", label: "?" }, swipe_down: { commit: "/", label: "/" }, width: 9 }
+
+      # 第五列（7 鍵：ABC | 表情/符號 | ， | 空白 | 。 | 退格 | Enter）
+      - { label: "ABC", click: Keyboard_letter, width: 13, key_text_size: 14, key_text_color: accent_func_text_color }
+      - { click: liquid_keyboard_emoji, long_click: Keyboard_symbols, width: 10, key_text_size: 20 }
+      - { label: "，", click: { commit: "，", label: "，" }, swipe_up: { commit: "？", label: "？" }, swipe_down: { commit: ",", label: "," }, width: 10 }
+      - { click: space, width: 34, key_text_size: 13 }
+      - { label: "。", click: { commit: "。", label: "。" }, swipe_up: { commit: "！", label: "！" }, swipe_down: { commit: ".", label: "." }, width: 10 }
+      - { click: BackSpace, width: 11, key_text_size: 19 }
+      - { click: Return, composing: Return1, width: 12, key_text_size: 14, key_back_color: enter_back_color, key_text_color: enter_text_color, hilited_key_back_color: enter_hl_back_color, hilited_key_text_color: enter_text_color }
+
+  bopomofo:
+    __include: /preset_keyboards/default
+
+  bopomofo_tw:
+    __include: /preset_keyboards/default
+
+  letter:
+    name: "英文 QWERTY"
+    author: "abc0922001"
+    ascii_mode: 1
+    reset_ascii_mode: true
+    lock: false
+    width: 10
+    height: 48
+    columns: 30
+    keys:
+      - { click: q, label_symbol: "1", swipe_up: { commit: "1", label: "1" }, width: 10 }
+      - { click: w, label_symbol: "2", swipe_up: { commit: "2", label: "2" }, width: 10 }
+      - { click: e, label_symbol: "3", swipe_up: { commit: "3", label: "3" }, width: 10 }
+      - { click: r, label_symbol: "4", swipe_up: { commit: "4", label: "4" }, width: 10 }
+      - { click: t, label_symbol: "5", swipe_up: { commit: "5", label: "5" }, width: 10 }
+      - { click: y, label_symbol: "6", swipe_up: { commit: "6", label: "6" }, width: 10 }
+      - { click: u, label_symbol: "7", swipe_up: { commit: "7", label: "7" }, width: 10 }
+      - { click: i, label_symbol: "8", swipe_up: { commit: "8", label: "8" }, width: 10 }
+      - { click: o, label_symbol: "9", swipe_up: { commit: "9", label: "9" }, width: 10 }
+      - { click: p, label_symbol: "0", swipe_up: { commit: "0", label: "0" }, width: 10 }
+
+      - { width: 5 }
+      - { click: a, swipe_up: { commit: "@", label: "@" }, width: 10 }
+      - { click: s, swipe_up: { commit: "#", label: "#" }, width: 10 }
+      - { click: d, swipe_up: { commit: "$", label: "$" }, width: 10 }
+      - { click: f, swipe_up: { commit: "_", label: "_" }, width: 10 }
+      - { click: g, swipe_up: { commit: "&", label: "&" }, width: 10 }
+      - { click: h, swipe_up: { commit: "-", label: "-" }, width: 10 }
+      - { click: j, swipe_up: { commit: "+", label: "+" }, width: 10 }
+      - { click: k, swipe_up: { commit: "(", label: "(" }, width: 10 }
+      - { click: l, swipe_up: { commit: ")", label: ")" }, width: 10 }
+      - { width: 5 }
+
+      - { click: Shift_L, width: 15, key_text_size: 19 }
+      - { click: z, swipe_up: { commit: "*", label: "*" }, width: 10 }
+      - { click: x, swipe_up: { commit: "\"", label: "\"" }, width: 10 }
+      - { click: c, swipe_up: { commit: "'", label: "'" }, width: 10 }
+      - { click: v, swipe_up: { commit: ":", label: ":" }, width: 10 }
+      - { click: b, swipe_up: { commit: ";", label: ";" }, width: 10 }
+      - { click: n, swipe_up: { commit: "!", label: "!" }, width: 10 }
+      - { click: m, swipe_up: { commit: "?", label: "?" }, width: 10 }
+      - { click: BackSpace, width: 15, key_text_size: 19 }
+
+      - { click: Keyboard_default, width: 14, key_text_size: 14, key_text_color: accent_func_text_color }
+      - { click: Keyboard_symbols, width: 11, key_text_size: 13 }
+      - { click: ",", width: 10 }
+      - { click: space, width: 32, key_text_size: 13 }
+      - { click: ".", width: 10 }
+      - { click: "/", width: 10 }
+      - { click: Return, width: 13, key_text_size: 14, key_back_color: enter_back_color, key_text_color: enter_text_color, hilited_key_back_color: enter_hl_back_color, hilited_key_text_color: enter_text_color }
+
+  symbols:
+    name: "符號鍵盤"
+    author: "abc0922001"
+    ascii_mode: 1
+    reset_ascii_mode: false
+    lock: false
+    width: 10
+    height: 48
+    columns: 30
+    keys:
+      - { click: "1", width: 10 }
+      - { click: "2", width: 10 }
+      - { click: "3", width: 10 }
+      - { click: "4", width: 10 }
+      - { click: "5", width: 10 }
+      - { click: "6", width: 10 }
+      - { click: "7", width: 10 }
+      - { click: "8", width: 10 }
+      - { click: "9", width: 10 }
+      - { click: "0", width: 10 }
+
+      - { label: "@", click: { commit: "@", label: "@" }, width: 10 }
+      - { label: "#", click: { commit: "#", label: "#" }, width: 10 }
+      - { label: "$", click: { commit: "$", label: "$" }, width: 10 }
+      - { label: "%", click: { commit: "%", label: "%" }, width: 10 }
+      - { label: "&", click: { commit: "&", label: "&" }, width: 10 }
+      - { label: "-", click: { commit: "-", label: "-" }, width: 10 }
+      - { label: "+", click: { commit: "+", label: "+" }, width: 10 }
+      - { label: "=", click: { commit: "=", label: "=" }, width: 10 }
+      - { label: "(", click: { commit: "(", label: "(" }, width: 10 }
+      - { label: ")", click: { commit: ")", label: ")" }, width: 10 }
+
+      - { label: "*", click: { commit: "*", label: "*" }, width: 10 }
+      - { label: "/", click: { commit: "/", label: "/" }, width: 10 }
+      - { label: "\\", click: { commit: "\\", label: "\\" }, width: 10 }
+      - { label: "_", click: { commit: "_", label: "_" }, width: 10 }
+      - { label: ":", click: { commit: ":", label: ":" }, width: 10 }
+      - { label: ";", click: { commit: ";", label: ";" }, width: 10 }
+      - { label: "\"", click: { commit: "\"", label: "\"" }, width: 10 }
+      - { label: "'", click: { commit: "'", label: "'" }, width: 10 }
+      - { label: "!", click: { commit: "!", label: "!" }, width: 10 }
+      - { label: "?", click: { commit: "?", label: "?" }, width: 10 }
+
+      - { label: "「", click: { commit: "「", label: "「" }, width: 10 }
+      - { label: "」", click: { commit: "」", label: "」" }, width: 10 }
+      - { label: "『", click: { commit: "『", label: "『" }, width: 10 }
+      - { label: "』", click: { commit: "』", label: "』" }, width: 10 }
+      - { label: "（", click: { commit: "（", label: "（" }, width: 10 }
+      - { label: "）", click: { commit: "）", label: "）" }, width: 10 }
+      - { label: "、", click: { commit: "、", label: "、" }, width: 10 }
+      - { label: "～", click: { commit: "～", label: "～" }, width: 10 }
+      - { label: "！", click: { commit: "！", label: "！" }, width: 10 }
+      - { label: "？", click: { commit: "？", label: "？" }, width: 10 }
+
+      - { click: Keyboard_default, width: 14, key_text_size: 14, key_text_color: accent_func_text_color }
+      - { click: Keyboard_letter, width: 12, key_text_size: 14 }
+      - { click: Keyboard_number, width: 12, key_text_size: 14 }
+      - { click: space, width: 34, key_text_size: 13 }
+      - { click: BackSpace, width: 14, key_text_size: 19 }
+      - { click: Return, width: 14, key_text_size: 14, key_back_color: enter_back_color, key_text_color: enter_text_color, hilited_key_back_color: enter_hl_back_color, hilited_key_text_color: enter_text_color }
+
+  number:
+    name: "數字鍵盤"
+    author: "abc0922001"
+    ascii_mode: 1
+    reset_ascii_mode: true
+    lock: false
+    width: 20
+    height: 52
+    columns: 5
+    keys:
+      - { click: "+", width: 20 }
+      - { click: "1", width: 20 }
+      - { click: "2", width: 20 }
+      - { click: "3", width: 20 }
+      - { click: "#", width: 20 }
+      - { click: "-", width: 20 }
+      - { click: "4", width: 20 }
+      - { click: "5", width: 20 }
+      - { click: "6", width: 20 }
+      - { click: "%", width: 20 }
+      - { click: "*", width: 20 }
+      - { click: "7", width: 20 }
+      - { click: "8", width: 20 }
+      - { click: "9", width: 20 }
+      - { click: ":", width: 20 }
+      - { click: "/", width: 20 }
+      - { click: ".", width: 20 }
+      - { click: "0", width: 20 }
+      - { click: ",", width: 20 }
+      - { click: BackSpace, width: 20, key_text_size: 19 }
+      - { click: Keyboard_default, width: 20, key_text_size: 14, key_text_color: accent_func_text_color }
+      - { click: Keyboard_letter, width: 20, key_text_size: 14 }
+      - { click: space, width: 25, key_text_size: 13 }
+      - { click: "=", width: 15 }
+      - { click: Return, width: 20, key_text_size: 14, key_back_color: enter_back_color, key_text_color: enter_text_color, hilited_key_back_color: enter_hl_back_color, hilited_key_text_color: enter_text_color }
+
+  editor:
+    name: "編輯／方向面板"
+    author: "abc0922001"
+    ascii_mode: 1
+    reset_ascii_mode: false
+    lock: false
+    width: 20
+    height: 56
+    columns: 5
+    keys:
+      - { click: select_all, width: 20, key_text_size: 14 }
+      - { click: Home, width: 20, key_text_size: 14 }
+      - { click: Up, width: 20, key_text_size: 20 }
+      - { click: End, width: 20, key_text_size: 14 }
+      - { click: BackSpace, width: 20, key_text_size: 19 }
+      - { click: copy, width: 20, key_text_size: 14 }
+      - { click: Left, width: 20, key_text_size: 20 }
+      - { click: Down, width: 20, key_text_size: 20 }
+      - { click: Right, width: 20, key_text_size: 20 }
+      - { click: Return, width: 20, key_text_size: 14, key_back_color: enter_back_color, key_text_color: enter_text_color, hilited_key_back_color: enter_hl_back_color, hilited_key_text_color: enter_text_color }
+      - { click: cut, width: 20, key_text_size: 14 }
+      - { click: paste, width: 20, key_text_size: 14 }
+      - { click: undo, width: 20, key_text_size: 14 }
+      - { click: redo, width: 20, key_text_size: 14 }
+      - { click: Keyboard_default, width: 20, key_text_size: 14, key_text_color: accent_func_text_color }
+
+liquid_keyboard:
+  author: "abc0922001"
+  row: 5
+  row_land: 4
+  key_height: 44
+  key_height_land: 40
+  single_width: 56
+  vertical_gap: 6
+  margin_x: 4
+  fixed_key_bar:
+    position: bottom
+    keys:
+      - liquid_keyboard_exit
+      - space1
+      - BackSpace
+      - Return1
+      - clipboard_window
+      - liquid_keyboard_switch
+  keyboards: [emoji, cn, ascii, math, symbol, history, tabs]
+  tabs:
+    name: "更多"
+    type: TABS
+  history:
+    name: "常用"
+    type: HISTORY
+  emoji:
+    name: "表情"
+    type: SINGLE
+    keys: "😀😁😂🤣😅😊😍😘🤔😎🥳🥺😭😡😱👍👎👌🙏👏💪🎉❤✨🔥⭐✅❌⚠"
+  cn:
+    name: "標點"
+    type: SINGLE
+    keys:
+      - "，"
+      - "。"
+      - "、"
+      - "？"
+      - "！"
+      - "："
+      - "；"
+      - "「"
+      - "」"
+      - "『"
+      - "』"
+      - "（"
+      - "）"
+      - "【"
+      - "】"
+      - "《"
+      - "》"
+      - "……"
+      - "——"
+      - "～"
+  ascii:
+    name: "英文"
+    type: SINGLE
+    keys: ",.?!:;/\\|*-+=$`'\"^~@#%&()[]{}_<>"
+  math:
+    name: "數學"
+    type: SINGLE
+    keys: "≈＝≠<>≤≥±×÷%‰°′″∞∑√∫∈∪∩⊥∠"
+  symbol:
+    name: "符號"
+    type: SINGLE
+    keys: "○●□■△▲◇◆☆★→←↑↓↔※◎©®™℃"

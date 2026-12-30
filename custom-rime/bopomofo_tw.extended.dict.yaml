@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 abc0922001
+# SPDX-License-Identifier: GPL-3.0-or-later
+# encoding: utf-8
+
+---
+name: bopomofo_tw.extended
+version: "2026.12"
+sort: by_weight
+use_preset_vocabulary: true
+
+import_tables:
+  - bopomofo_tw.taiwan
+  - bopomofo_tw.personal
+...
