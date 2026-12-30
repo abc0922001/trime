@@ -158,19 +158,34 @@ jobs:
 
           echo "[INFO] 2) 檢查僅含純 arm64-v8a 原生函式庫"
           LIB_ENTRIES="$(unzip -Z1 "$APK" 'lib/*' || true)"
+          if [[ -z "$LIB_ENTRIES" ]]; then
+            echo "[ERROR] APK 內未找到任何 lib/ 原生函式庫" >&2
+            exit 1
+          fi
           echo "$LIB_ENTRIES"
-          if [[ "$LIB_ENTRIES" != "lib/arm64-v8a/librime_jni.so" ]]; then
-            echo "[ERROR] 非預期的 lib/ 內容：$LIB_ENTRIES" >&2
+          if ! grep -Fxq "lib/arm64-v8a/librime_jni.so" <<< "$LIB_ENTRIES"; then
+            echo "[ERROR] 缺少 lib/arm64-v8a/librime_jni.so" >&2
+            exit 1
+          fi
+          BAD_LIBS="$(grep -Ev '^lib/arm64-v8a/[^/]+\.so$' <<< "$LIB_ENTRIES" || true)"
+          if [[ -n "$BAD_LIBS" ]]; then
+            echo "[ERROR] 發現非 arm64-v8a 或異常檔案：" >&2
+            echo "$BAD_LIBS" >&2
             exit 1
           fi
 
           echo "[INFO] 3) 檢查 ZIP 16KB 未壓縮頁面邊界對齊"
           "$ANDROID_HOME/build-tools/37.0.0/zipalign" -c -P 16 -v 4 "$APK"
 
-          echo "[INFO] 4) 檢查 ELF PT_LOAD 16KB 對齊"
-          SO_PATH="$RUNNER_TEMP/librime_jni.so"
-          unzip -p "$APK" "lib/arm64-v8a/librime_jni.so" > "$SO_PATH"
-          readelf -lW "$SO_PATH" | python3 -c '
+          echo "[INFO] 4) 檢查所有 .so 的 ELF PT_LOAD 16KB 對齊"
+          SO_DIR="$RUNNER_TEMP/apk-libs"
+          rm -rf "$SO_DIR"
+          mkdir -p "$SO_DIR"
+          while IFS= read -r lib_entry; do
+            so_file="$SO_DIR/$(basename "$lib_entry")"
+            echo "[INFO] 檢查：$lib_entry"
+            unzip -p "$APK" "$lib_entry" > "$so_file"
+            readelf -lW "$so_file" | python3 -c '
           import sys
           loads = [line.split() for line in sys.stdin if line.lstrip().startswith("LOAD")]
           if not loads:
@@ -187,10 +202,10 @@ jobs:
           if bad:
               sys.exit(1)
           '
-
+          done <<< "$LIB_ENTRIES"
           echo "[INFO] 5) 驗證 Release 簽章"
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK"
-
+          
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
@@ -205,5 +220,5 @@ jobs:
       - name: Cleanup temporary keystore and stop Gradle daemon
         if: always()
         run: |
-          rm -f keystore.properties "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/librime_jni.so"
+          rm -rf keystore.properties "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/apk-libs"
           ./gradlew --stop || true
