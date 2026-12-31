@@ -39,7 +39,7 @@ engine:
     - punctuator
     - selector
     - navigator
-    - fluency_editor
+    - express_editor
   segmentors:
     - ascii_segmentor
     - matcher
@@ -123,6 +123,7 @@ editor:
   bindings:
     space: toggle_selection
     Tab: toggle_selection
+    Return: commit_composition
 
 key_binder:
   import_preset: default

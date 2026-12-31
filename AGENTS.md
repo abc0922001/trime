@@ -45,6 +45,12 @@
    - 簽章沿用 GitHub Secrets：`KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`；Release Tag 為遞增的 `custom-r${{ github.run_number }}`（不覆蓋固定 Tag）。
    - 上游多平台 `.github/workflows/commit-ci.yml` 已限制為 `github.repository == 'osfans/trime'`。
 
+9. **`express_editor` 與按鍵確認行為**
+   - `custom-rime/bopomofo_tw.schema.yaml` 使用 `express_editor`（非 `fluency_editor`），讓 `_auto_commit = true`，點選涵蓋全部音節的候選詞後立即輸出；長句僅點選前半段時，後半段維持可選，選完後自動整句輸出。
+   - `editor/bindings` 必須明確保留 `Return: commit_composition`，覆寫 `ExpressEditor` 預設的 `commit_raw_input`（否則組字中按 `↵` 會輸出英數鍵碼）。`commit_composition` 在尾端無選單時會直接 `ctx->Commit()`，優於 `confirm`。
+   - **陷阱**：上游 `app/data/rime/bopomofo/bopomofo_express.schema.yaml` 僅移除 `zhuyin:/free_order`，實際仍繼承 `fluency_editor`，不可照抄。
+   - `speller`（`use_space: true`、`finals: " 6347"`）位於 `express_editor` 之前，一聲空白鍵仍由 `speller` 優先消費；僅當 `previous_char` 已在 `finals` 時才交給 `express_editor` 處理 `space: toggle_selection`（確認並輸出）。`auto_clear` 維持預設 `none`，無一聲候選時第一次空白保留組字供退格修正。
+
 ## 常用本機驗證指令
 
 ```powershell
