@@ -129,14 +129,44 @@ class XperiaBopomofoThemeTest :
                     listOf("ㄈ", "ㄌ", "ㄏ", "ㄒ", "ㄖ", "ㄙ", "ㄩ", "ㄝ", "ㄡ", "ㄥ")
 
                 val row5 = kb.keys.subList(42, 49)
+                row5[0].label shouldBe "ABC"
                 (row5[0].click as KeyActionToken.Plain).token shouldBe "Keyboard_letter"
                 (row5[1].click as KeyActionToken.Plain).token shouldBe "liquid_keyboard_emoji"
+                row5[1].labelSymbol shouldBe " "
+                (row5[1].longClick as KeyActionToken.Plain).token shouldBe "Keyboard_symbols"
                 (row5[2].click as KeyActionToken.Inline).commit shouldBe "，"
                 (row5[3].click as KeyActionToken.Plain).token shouldBe "space"
                 (row5[4].click as KeyActionToken.Inline).commit shouldBe "。"
                 (row5[5].click as KeyActionToken.Plain).token shouldBe "BackSpace"
                 KeyAction(KeyActionToken.Plain("BackSpace"), theme.presetKeys).isRepeatable shouldBe true
                 (row5[6].click as KeyActionToken.Plain).token shouldBe "Return"
+            }
+
+            Then("style metrics separate main labels and upper-right symbols cleanly") {
+                theme.style.horizontalGap shouldBe 4
+                theme.style.verticalGap shouldBe 6
+                theme.style.keyboardHeight shouldBe 270
+                theme.style.keyHeight shouldBe 52
+                theme.style.keyTextSize shouldBe 18f
+                theme.style.symbolTextSize shouldBe 9f
+                theme.style.keySymbolOffsetX shouldBe 6.5f
+                theme.style.keySymbolOffsetY shouldBe 0f
+                theme.style.keyTextOffsetY shouldBe 2.5f
+                kb.height shouldBe 52f
+            }
+
+            Then("all 41 Bopomofo keys preserve exact label_symbol and avoid long_click fallback") {
+                val expectedSymbols =
+                    listOf(
+                        "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-",
+                        "q", "w", "e", "r", "t", "y", "u", "i", "o", "p",
+                        "a", "s", "d", "f", "g", "h", "j", "k", "l", ";",
+                        "z", "x", "c", "v", "b", "n", "m", ",", ".", "/",
+                    )
+                val bopomofoKeys = kb.keys.subList(0, 31) + kb.keys.subList(32, 42)
+                bopomofoKeys.map { it.labelSymbol } shouldContainExactly expectedSymbols
+                bopomofoKeys.filter { it.longClick != null } shouldBe emptyList()
+                kb.keys.filter { it.longClick != null && it.labelSymbol.isEmpty() } shouldBe emptyList()
             }
         }
     })
