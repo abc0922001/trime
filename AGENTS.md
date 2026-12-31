@@ -51,6 +51,12 @@
    - **陷阱**：上游 `app/data/rime/bopomofo/bopomofo_express.schema.yaml` 僅移除 `zhuyin:/free_order`，實際仍繼承 `fluency_editor`，不可照抄。
    - `speller`（`use_space: true`、`finals: " 6347"`）位於 `express_editor` 之前，一聲空白鍵仍由 `speller` 優先消費；僅當 `previous_char` 已在 `finals` 時才交給 `express_editor` 處理 `space: toggle_selection`（確認並輸出）。`auto_clear` 維持預設 `none`，無一聲候選時第一次空白保留組字供退格修正。
 
+10. **Windows 本機測試已知差異（`SafePathsTest` 符號連結權限）**：
+    - 上游 `SafePathsTest` 會呼叫 `Files.createSymbolicLink`，在 Windows 10 未開啟開發人員模式的非系統管理員環境下會拋出 `java.nio.file.FileSystemException`（用戶端沒有這項特殊權限），屬於已知作業系統權限差異，非程式或合併錯誤。
+    - **禁止**修改、停用或跳過上游 `SafePathsTest.kt`（避免日後合併 `origin/develop` 產生無謂衝突），亦無須開啟 Windows 開發人員模式。
+    - 本機跑完整 `:app:testDebugUnitTest` 若僅此項因符號連結權限失敗可視為已知差異，完整回歸一律以 GitHub Actions（`ubuntu-latest`）CI 結果為準；日常驗證本分支客製測試可直接執行：
+      `.\gradlew.bat :app:testDebugUnitTest --tests "*XperiaBopomofo*" --tests "*KeyPreview*" --tests "*Clipboard*" --tests "*BopomofoSchema*"`
+
 ## 常用本機驗證指令
 
 ```powershell
