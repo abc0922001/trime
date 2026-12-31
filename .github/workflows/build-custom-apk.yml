@@ -8,6 +8,13 @@ on:
   push:
     branches:
       - custom/bopomofo
+    paths-ignore:
+      - '.github/**'
+      - '**/*.md'
+      - '.gitignore'
+      - 'LICENSE*'
+      - 'docs/**'
+      - 'script/fetch-taiwan-dict.py'
 
 permissions:
   contents: write
@@ -205,7 +212,7 @@ jobs:
           done <<< "$LIB_ENTRIES"
           echo "[INFO] 5) 驗證 Release 簽章"
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK"
-          
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
