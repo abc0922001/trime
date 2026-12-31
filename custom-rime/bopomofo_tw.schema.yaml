@@ -90,10 +90,11 @@ speller:
     - xform/er/R/
     - xform/eh/E/
     - xform/([iv])e/$1E/
-    # 2) 原生注音符號轉中間碼（使用完整 Unicode 區間 [ㄅ-ㄩ]，涵蓋介音 ㄧㄨㄩ）
-    - xform|^˙([ㄅ-ㄩ]+)$|$1˙|
-    - xform|^([ㄅ-ㄩ]+)$|$1ˉ|
+    # 2) 原生注音符號轉中間碼（先以 code-point 安全的 xlit 轉為純 ASCII，避免 boost::regex 將 [ㄅ-ㄩ] 誤判為 UTF-8 位元組區間）
+    # 群組後接數字須寫成 ${1}5 / ${1}1，避免 boost::regex_replace 將 $15 / $11 誤解析為第 15 / 11 群組
     - 'xlit|ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˉˊˇˋ˙|bpmfdtnlgkhjqxZCSrzcsiuvaoeEAIOUMNKGR12345|'
+    - xform|^5([A-Za-z]+)$|${1}5|
+    - xform|^([A-Za-z]+)$|${1}1|
     # 3) 聲韻調亂序容錯與簡拼（與上游 rime-bopomofo zhuyin.yaml 一致）
     - derive/([bpmfdtnlgkhjqxZCSrzcs])([iuv])/$2$1/
     - derive/([iuv])([aoeEAIOUMNKGR])/$2$1/

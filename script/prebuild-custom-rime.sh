@@ -86,5 +86,8 @@ for name in "${REQUIRED_FILES[@]}"; do
   fi
 done
 
+echo "[INFO] 驗證 $OUT_DIR/bopomofo_tw.prism.bin 聲調鍵位 ..."
+python3 script/verify-bopomofo-prism.py --prism "$OUT_DIR/bopomofo_tw.prism.bin"
+
 echo "[INFO] 預編譯完成，產物清單："
 ls -lh "$OUT_DIR"

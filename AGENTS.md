@@ -22,7 +22,7 @@
    - `tool_bar` 的 `ic@...` 圖示名與 `KeyView` 皆會轉為 `cmd_<name>` 查詢 `CommunityMaterial` enum，調整圖示後務必執行 `XperiaBopomofoThemeTest`。
 
 4. **大千注音 `speller/algebra` 注意事項**
-   - `bopomofo_tw.schema.yaml` 在 `pinyin_to_zhuyin` 之後、`free_order`/`abbreviation` 之前插入原生注音正規化規則，使用完整 Unicode 區間 `[ㄅ-ㄩ]`（`U+3105`–`U+3129`），**切勿**誤寫成 `[ㄅ-ㄦ]`（會漏掉介音 `ㄧㄨㄩ`）。
+   - `librime` 的 `xform`/`derive`/`erase`/`fuzz`/`abbrev` 使用位元組層級 `boost::regex`，**禁止**在其中使用 UTF-8 字元區間（如 `[ㄅ-ㄩ]` 會被展開為位元組 `0x84..0xE3`，誤匹配所有聲調記號 `ˉˊˇˋ˙`）。原生注音須先以 code-point 安全的 `xlit` 轉為純 ASCII 中間碼，再以 `xform|^5([A-Za-z]+)$|${1}5|` 與 `xform|^([A-Za-z]+)$|${1}1|`（必須以 `${1}` 區隔後接數字，否則 `boost::regex_replace` 會把 `$15`/`$11` 解析為第 15/11 個群組）正規化輕聲與一聲（`custom-rime/build/bopomofo_tw.prism.bin` 由 `script/verify-bopomofo-prism.py` 於預編譯後驗證）。
    - `bopomofo_tw.custom.yaml` 的 `speller/algebra/+` 在 `xlit` 之後執行（已轉為大千鍵位碼）；因 `ㄥ` 對應 `/`，正則分隔符必須用 `|`。
 
 5. **中英數混打順序**
