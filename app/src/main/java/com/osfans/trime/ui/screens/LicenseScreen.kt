@@ -49,6 +49,7 @@ private data class LicenseEntry(
     val uniqueId: String,
     val artifactVersion: String,
     val licenses: List<License>,
+    val licenseNames: String,
 )
 
 @Composable
@@ -79,6 +80,9 @@ fun LicenseScreen(modifier: Modifier = Modifier) {
                                 uniqueId = it.uniqueId,
                                 artifactVersion = it.artifactVersion.orEmpty(),
                                 licenses = it.licenses.toList(),
+                                licenseNames = it.licenses.joinToString { license ->
+                                    license.spdxId ?: license.name
+                                },
                             )
                         }
                 }
@@ -98,6 +102,7 @@ fun LicenseScreen(modifier: Modifier = Modifier) {
         items(
             items = loaded,
             key = { "${it.uniqueId}:${it.artifactVersion}" },
+            contentType = { "license-row" },
         ) { entry ->
             Surface(
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -108,7 +113,7 @@ fun LicenseScreen(modifier: Modifier = Modifier) {
             ) {
                 Preference(
                     title = "${entry.uniqueId}:${entry.artifactVersion}",
-                    summary = entry.licenses.joinToString { it.spdxId ?: it.name },
+                    summary = entry.licenseNames,
                     icon = R.drawable.ic_sym_description_24,
                     onClick = { showLicense(context, entry, onMultiple = { licenseDialog = entry }) },
                 )

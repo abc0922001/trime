@@ -164,7 +164,6 @@
     <string name="custom_sound_effect_enabled">使用自定义按键音效</string>
     <string name="enable_landscape_mode">启用横屏模式</string>
     <string name="split_space_percent">自动分体键盘间距比例</string>
-    <string name="floating_keyboard_drag_handle">拖动键盘</string>
     <string name="floating_keyboard_collapse">收起键盘</string>
     <string name="floating_keyboard_expand">展开键盘</string>
     <string name="floating_keyboard_float">以悬浮卡片显示键盘</string>
@@ -242,7 +241,7 @@
     <string name="horizontal_candidate_style">横向候选词样式</string>
     <string name="horizontal_candidate_never_fill">从不填充宽度</string>
     <string name="horizontal_candidate_auto_fill">按需填充宽度</string>
-    <string name="horizontal_candidate_always_fill">总是填充宽度</string>
+    <string name="horizontal_candidate_equal_width">等宽填充</string>
     <string name="max_span_count">每行最大候选词数</string>
     <string name="max_span_count_landscape">每行最大候选词数（横屏）</string>
     <string name="user_dictionary">用户词典</string>

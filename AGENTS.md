@@ -18,7 +18,7 @@
 3. **主題 `configId` 與 YAML 規範（踩坑注意）**
    - `ThemeFilesManager.listThemes()` 使用 `File.nameWithoutExtension` 取得 `configId`，因此 `xperia_bopomofo.trime.yaml` 的 `configId` 是 **`xperia_bopomofo.trime`**（非 `xperia_bopomofo`）。
    - `ThemeDiagnostics.lint()` 會檢查 `Theme.TOP_LEVEL_KEYS` 與 `GeneralStyle.KNOWN_KEYS`：勿新增頂層自訂鍵（如 `colors:`、`height:`）或已棄用的 `style/preview_*` 欄位。
-   - `ButtonsBarUi` 使用 `FlexDirection.ROW_REVERSE` 排列 `buttons.drop(1)`，`AlwaysUi` 將 `primary_button` 放最左、`buttons[0]` 放最右。若主題有自訂 `tool_bar.buttons`，`AlwaysUi` 會自動隱藏硬編碼的懸浮切換鍵。
+   - `ButtonsBarUi` 使用 `FlexDirection.ROW_REVERSE` 排列 `buttons.drop(1)`，`AlwaysUi` 將 `primary_button` 放最左、`buttons[0]` 放最右。上游已將懸浮切換鍵移至 `InputBarDelegate` 右側的 `FloatingBarControls`；本分支於 `updateFloatingControlsVisibility()` 加上 `theme.toolBar.buttons.isEmpty()` 條件，在主題有自訂 `tool_bar.buttons` 且未處於懸浮模式時隱藏 `FloatingBarControls`，維持 7 鍵精簡工具列。
    - `tool_bar` 的 `ic@...` 圖示名與 `KeyView` 皆會轉為 `cmd_<name>` 查詢 `CommunityMaterial` enum，調整圖示後務必執行 `XperiaBopomofoThemeTest`。
    - `xperia_bopomofo` 的 `default` 採 `10-10-10-10-7` 方格並以 `hint` + `key_hint_offset_y: -2.5` 底邊錨定「上注音、下英數」排版（`letter` 不設 `keyboard_height`，維持 `270dp` 避免切換跳動）。`Keyboard.resolveOffset()` 會將 `0f` 視為未指定而繼承 `style`，因此 `style.key_text_offset_y` 須維持 `0`，改在有副標的 `default` 42 鍵與 `letter` 10 鍵設 `-6`，避免功能鍵與其他鍵盤主字上移。含 `long_click` 的 `?!@` 與 `，/。` 須設 `label_symbol: " "` 抑制 `Key.symbolLabel` fallback。
 

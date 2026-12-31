@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -47,19 +48,20 @@ fun AboutScreen(
         }
     }
 
+    val buildTimestamp = remember { formatDateTime(BuildConfig.BUILD_TIMESTAMP) }
     val buildInfo =
         stringResource(
             R.string.build_info_format,
             BuildConfig.BUILDER,
             BuildConfig.BUILD_COMMIT_HASH,
-            formatDateTime(BuildConfig.BUILD_TIMESTAMP),
+            buildTimestamp,
         )
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
     ) {
-        item {
+        item(key = "about-header", contentType = "about-header") {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -70,7 +72,7 @@ fun AboutScreen(
                 AppIcon()
             }
         }
-        item {
+        item(key = "about-version", contentType = "settings-section") {
             PreferenceSection(title = stringResource(R.string.section_version)) {
                 Preference(
                     title = stringResource(R.string.current_version),
@@ -117,7 +119,7 @@ fun AboutScreen(
                 )
             }
         }
-        item {
+        item(key = "about-links", contentType = "settings-section") {
             PreferenceSection(title = stringResource(R.string.section_links)) {
                 Preference(
                     title = stringResource(R.string.privacy_policy),
@@ -147,7 +149,7 @@ fun AboutScreen(
                 )
             }
         }
-        item {
+        item(key = "about-community", contentType = "settings-section") {
             PreferenceSection(title = stringResource(R.string.section_community)) {
                 Preference(
                     title = stringResource(R.string.qq_group_1),
