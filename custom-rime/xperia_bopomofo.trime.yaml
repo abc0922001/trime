@@ -146,7 +146,7 @@ preset_color_schemes:
     accent_func_text_color: "#CDBB83"
 
 # 頂部工具列（視覺由左至右 7 鍵）：
-# 設定 | 語音 | 繁 | ← | → | 編輯/方向面板 | 收起鍵盤
+# 設定 | 語音 | 剪貼簿 | ← | → | 編輯/方向面板 | 收起鍵盤
 # 注意：AlwaysUi 將 primary_button 放最左側，buttons[0] 放最右側，
 # buttons[1..] 以 FlexDirection.ROW_REVERSE 由右向左排列。
 tool_bar:
@@ -228,7 +228,7 @@ tool_bar:
         font_size: 19
         padding: 6
       action: Left
-    # 3. 繁簡切換（預設顯示「繁」，與 simplification 開關雙向聯動）
+    # 3. 剪貼簿面板（開啟歷史紀錄與釘選分頁）
     - size: [42, 38]
       background:
         type: circle
@@ -237,12 +237,12 @@ tool_bar:
         vertical_inset: 3
         horizontal_inset: 3
       foreground:
-        option_styles: ["繁", "簡"]
-        normal: accent_func_text_color
-        highlight: "#FFFFFF"
-        font_size: 16
-        padding: 6
-      action: Henkan
+        style: "ic@clipboard_text_outline"
+        normal: candidate_text_color
+        highlight: "#CDBB83"
+        font_size: 20
+        padding: 8
+      action: clipboard_window
     # 2. 語音輸入
     - size: [42, 38]
       background:

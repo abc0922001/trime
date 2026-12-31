@@ -273,7 +273,7 @@ class AppPrefs(
         val clipboardMaskSensitive = bool(CLIPBOARD_MASK_SENSITIVE, true)
         val clipboardLimit = int(CLIPBOARD_LIMIT, 10)
         val clipboardSuggestion = bool(CLIPBOARD_SUGGESTION, true)
-        val clipboardSuggestionTimeout = int(CLIPBOARD_SUGGESTION_TIMEOUT, 20)
+        val clipboardSuggestionTimeout = int(CLIPBOARD_SUGGESTION_TIMEOUT, 1800)
         val clipboardReturnAfterPaste = bool(CLIPBOARD_RETURN_AFTER_PASTE, true)
         val clipboardCompareRules = string(CLIPBOARD_COMPARE_RULES, "")
         val clipboardOutputRules = string(CLIPBOARD_OUTPUT_RULES, "")

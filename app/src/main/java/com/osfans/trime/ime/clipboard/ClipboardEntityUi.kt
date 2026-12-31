@@ -50,8 +50,7 @@ class ClipboardEntityUi(
         imageView {
             imageDrawable =
                 drawable(R.drawable.ic_baseline_push_pin_24)!!.apply {
-                    setTint(scope.colors.keySymbolColor)
-                    setAlpha(0.3f)
+                    setTint(scope.colors.hilitedKeySymbolColor)
                 }
         }
 
@@ -101,7 +100,7 @@ class ClipboardEntityUi(
     /** Restyles the row after a scheme switch. */
     fun refreshColors() {
         textView.setTextColor(scope.colors.keyTextColor)
-        pin.drawable?.setTint(scope.colors.keySymbolColor)
+        pin.drawable?.setTint(scope.colors.hilitedKeySymbolColor)
         root.background =
             scope.decorDrawable(
                 "key_back_color",

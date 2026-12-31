@@ -168,7 +168,7 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
                 val currentItem = viewPager.currentItem
                 when (currentItem) {
                     0 -> promptDeleteAll {
-                        ClipboardHelper.deleteAll(ClipboardHelper.haveUnpinned())
+                        ClipboardHelper.deleteAll(skipUnpinned = true)
                     }
 
                     else -> promptDeleteAll {

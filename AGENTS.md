@@ -32,7 +32,13 @@
    - `applicationId` 為 `com.osfans.trime.custom`（與官方 Trime 共存），顯示名稱為「同文注音」。
    - `NativeAppConventionPlugin.kt` 設為 `useLegacyPackaging = false`；`app/src/main/jni/librime_jni/CMakeLists.txt` 加上 `"LINKER:-z,max-page-size=16384"`。
 
-7. **CI/CD 與 Obtainium**
+7. **剪貼簿建議條與資料庫保護**
+   - `AppPrefs.Clipboard` 預設開啟監聽與建議條，`clipboardSuggestionTimeout` 預設為 `1800` 秒（30 分鐘）；`SettingsScreens.kt` 上限須維持 `max = 3600`（`IntPreference` 區間 >= 256 自動改用 `IntValueDialog`）。
+   - `InputBarDelegate` 使用 `SystemClock.elapsedRealtime()` 搭配 `remainingClipboardSuggestionMs()` 在 `onStartInput()` 與 `launchClipboardTimeoutJob()` 重新核對剩餘時間（涵蓋休眠且不受 NTP 校時影響），重新排程前一律先 `cancel()` 舊 job，並由 `resetClipboardSuggestionState()` 避免 coroutine 自我取消。
+   - `ClipboardHelper.deleteAll(skipUnpinned: Boolean = true)` 為上游反向命名：傳入 `true` 實際呼叫 `dao.deleteAllUnpinned()`（保留已釘選項目）。`ClipboardPage` 一律傳入 `skipUnpinned = true`，防止全數釘選時誤刪。
+   - `clip.db` 位於 App 內部 `databases/`（無 `fallbackToDestructiveMigration()`），不在 `DataManager.userDataDir`（`externalFilesDir/rime/`）之下，覆蓋升級 APK 不會清空。
+
+8. **CI/CD 與 Obtainium**
    - `.github/workflows/build-custom-apk.yml` 僅在 `custom/bopomofo` push 或手動 `workflow_dispatch` 時於 `ubuntu-latest` 執行，建置純 `arm64-v8a` Release APK。
    - `script/prebuild-custom-rime.sh` 以 `app/src/main/jni` 同源 `librime` 編譯主機端 `rime_deployer` 預編譯 `custom-rime/`，並檢查零錯誤日誌。
    - 簽章沿用 GitHub Secrets：`KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`；Release Tag 為遞增的 `custom-r${{ github.run_number }}`（不覆蓋固定 Tag）。

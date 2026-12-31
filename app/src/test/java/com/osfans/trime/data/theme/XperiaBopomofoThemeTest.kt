@@ -57,16 +57,20 @@ class XperiaBopomofoThemeTest :
                 missingIcons shouldBe emptyList()
             }
 
-            Then("top toolbar defines 7 buttons with repeatable cursor arrows and traditional/simplified toggle") {
+            Then("top toolbar defines 7 buttons with repeatable cursor arrows and clipboard entry") {
                 theme.toolBar.primaryButton!!.action shouldBe "Settings"
                 theme.toolBar.buttons shouldHaveSize 6
-                // Visually left-to-right: Settings | VOICE_ASSIST | Henkan | Left | Right | Keyboard_editor | Hide
+                // Visually left-to-right: Settings | VOICE_ASSIST | clipboard_window | Left | Right | Keyboard_editor | Hide
                 theme.toolBar.buttons.map { it.action } shouldContainExactly
-                    listOf("Hide", "Keyboard_editor", "Right", "Left", "Henkan", "VOICE_ASSIST")
+                    listOf("Hide", "Keyboard_editor", "Right", "Left", "clipboard_window", "VOICE_ASSIST")
 
-                val henkan = theme.presetKeys.getValue("Henkan")
-                henkan.toggle shouldBe "simplification"
-                henkan.states shouldContainExactly listOf("繁", "簡")
+                val clipboardButton = theme.toolBar.buttons[4]
+                clipboardButton.size shouldBe listOf(42, 38)
+                clipboardButton.foreground.style shouldBe "ic@clipboard_text_outline"
+
+                val clipboardPreset = theme.presetKeys.getValue("clipboard_window")
+                clipboardPreset.command shouldBe "clipboard_window"
+                clipboardPreset.option shouldBe "0"
 
                 val leftAction = KeyAction(KeyActionToken.Plain("Left"), theme.presetKeys)
                 val rightAction = KeyAction(KeyActionToken.Plain("Right"), theme.presetKeys)

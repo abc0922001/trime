@@ -6,6 +6,7 @@
 package com.osfans.trime.ime.bar
 
 import android.os.Build
+import android.os.SystemClock
 import android.util.Size
 import android.view.ContextThemeWrapper
 import android.view.View
@@ -83,6 +84,8 @@ class InputBarDelegate(override val di: DI) :
 
     private var clipboardTimeoutJob: Job? = null
 
+    private var clipboardShownAtMs: Long = -1L
+
     private var isClipboardFresh: Boolean = false
     private var isInlineSuggestionPresent: Boolean = false
 
@@ -91,28 +94,66 @@ class InputBarDelegate(override val di: DI) :
         if (!clipboardSuggestion) return@OnClipboardUpdateListener
         service.lifecycleScope.launch {
             if (it.text.isEmpty()) {
-                isClipboardFresh = false
-            } else {
-                alwaysUi.clipboardUi.text.text = if (it.sensitive && clipboardMaskSensitive) {
-                    ClipboardEntity.BULLET.repeat(min(42, it.text.length))
-                } else {
-                    it.text.take(42)
-                }
-                isClipboardFresh = true
-                launchClipboardTimeoutJob()
+                dismissClipboardSuggestion()
+                return@launch
             }
+            alwaysUi.clipboardUi.text.text = if (it.sensitive && clipboardMaskSensitive) {
+                ClipboardEntity.BULLET.repeat(min(42, it.text.length))
+            } else {
+                it.text.take(42)
+            }
+            clipboardShownAtMs = SystemClock.elapsedRealtime()
+            isClipboardFresh = true
+            reconcileClipboardSuggestionExpiry()
             evalAlwaysUiState()
         }
     }
 
-    private fun launchClipboardTimeoutJob() {
-        clipboardTimeoutJob?.cancel()
-        val timeout = clipboardSuggestionTimeout * 1000L
-        if (timeout < 0L) return
-        clipboardTimeoutJob = service.lifecycleScope.launch {
-            delay(timeout)
-            isClipboardFresh = false
+    private fun resetClipboardSuggestionState() {
+        isClipboardFresh = false
+        clipboardShownAtMs = -1L
+        clipboardTimeoutJob = null
+    }
+
+    private fun reconcileClipboardSuggestionExpiry() {
+        if (!isClipboardFresh) return
+        val remaining =
+            remainingClipboardSuggestionMs(
+                shownAtMs = clipboardShownAtMs,
+                timeoutSeconds = clipboardSuggestionTimeout,
+                nowMs = SystemClock.elapsedRealtime(),
+            )
+        if (remaining == null) {
+            clipboardTimeoutJob?.cancel()
             clipboardTimeoutJob = null
+            return
+        }
+        if (remaining == 0L) {
+            clipboardTimeoutJob?.cancel()
+            resetClipboardSuggestionState()
+        } else {
+            launchClipboardTimeoutJob(remaining)
+        }
+    }
+
+    private fun launchClipboardTimeoutJob(initialDelayMs: Long) {
+        clipboardTimeoutJob?.cancel()
+        clipboardTimeoutJob = service.lifecycleScope.launch {
+            var waitMs = initialDelayMs
+            while (waitMs > 0L) {
+                delay(waitMs)
+                val remaining =
+                    remainingClipboardSuggestionMs(
+                        shownAtMs = clipboardShownAtMs,
+                        timeoutSeconds = clipboardSuggestionTimeout,
+                        nowMs = SystemClock.elapsedRealtime(),
+                    ) ?: run {
+                        clipboardTimeoutJob = null
+                        return@launch
+                    }
+                waitMs = remaining
+            }
+            resetClipboardSuggestionState()
             evalAlwaysUiState()
         }
     }
@@ -176,8 +217,7 @@ class InputBarDelegate(override val di: DI) :
 
     private fun dismissClipboardSuggestion() {
         clipboardTimeoutJob?.cancel()
-        clipboardTimeoutJob = null
-        isClipboardFresh = false
+        resetClipboardSuggestionState()
         evalAlwaysUiState()
     }
 
@@ -271,6 +311,7 @@ class InputBarDelegate(override val di: DI) :
     }
 
     override fun onStartInput(info: EditorInfo) {
+        reconcileClipboardSuggestionExpiry()
         evalAlwaysUiState()
     }
 
@@ -371,4 +412,15 @@ class InputBarDelegate(override val di: DI) :
     override fun onRimeOptionUpdated(value: RimeMessage.OptionMessage.Data) {
         alwaysUi.updateButtonsStyle(value.option, value.value)
     }
+}
+
+internal fun remainingClipboardSuggestionMs(
+    shownAtMs: Long,
+    timeoutSeconds: Int,
+    nowMs: Long,
+): Long? {
+    if (timeoutSeconds < 0) return null
+    val timeoutMs = timeoutSeconds * 1000L
+    if (timeoutMs == 0L || shownAtMs < 0L) return 0L
+    return (shownAtMs + timeoutMs - nowMs).coerceIn(0L, timeoutMs)
 }
