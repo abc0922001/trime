@@ -20,6 +20,7 @@
    - `ThemeDiagnostics.lint()` 會檢查 `Theme.TOP_LEVEL_KEYS` 與 `GeneralStyle.KNOWN_KEYS`：勿新增頂層自訂鍵（如 `colors:`、`height:`）或已棄用的 `style/preview_*` 欄位。
    - `ButtonsBarUi` 使用 `FlexDirection.ROW_REVERSE` 排列 `buttons.drop(1)`，`AlwaysUi` 將 `primary_button` 放最左、`buttons[0]` 放最右。若主題有自訂 `tool_bar.buttons`，`AlwaysUi` 會自動隱藏硬編碼的懸浮切換鍵。
    - `tool_bar` 的 `ic@...` 圖示名與 `KeyView` 皆會轉為 `cmd_<name>` 查詢 `CommunityMaterial` enum，調整圖示後務必執行 `XperiaBopomofoThemeTest`。
+   - `xperia_bopomofo` 的 `default` 採 `10-10-10-10-7` 方格並以 `hint` + `key_hint_offset_y: -2.5` 底邊錨定「上注音、下英數」排版（`letter` 不設 `keyboard_height`，維持 `270dp` 避免切換跳動）。`Keyboard.resolveOffset()` 會將 `0f` 視為未指定而繼承 `style`，因此 `style.key_text_offset_y` 須維持 `0`，改在有副標的 `default` 42 鍵與 `letter` 10 鍵設 `-6`，避免功能鍵與其他鍵盤主字上移。含 `long_click` 的 `?!@` 與 `，/。` 須設 `label_symbol: " "` 抑制 `Key.symbolLabel` fallback。
 
 4. **大千注音 `speller/algebra` 注意事項**
    - `librime` 的 `xform`/`derive`/`erase`/`fuzz`/`abbrev` 使用位元組層級 `boost::regex`，**禁止**在其中使用 UTF-8 字元區間（如 `[ㄅ-ㄩ]` 會被展開為位元組 `0x84..0xE3`，誤匹配所有聲調記號 `ˉˊˇˋ˙`）。原生注音須先以 code-point 安全的 `xlit` 轉為純 ASCII 中間碼，再以 `xform|^5([A-Za-z]+)$|${1}5|` 與 `xform|^([A-Za-z]+)$|${1}1|`（必須以 `${1}` 區隔後接數字，否則 `boost::regex_replace` 會把 `$15`/`$11` 解析為第 15/11 個群組）正規化輕聲與一聲（`custom-rime/build/bopomofo_tw.prism.bin` 由 `script/verify-bopomofo-prism.py` 於預編譯後驗證）。

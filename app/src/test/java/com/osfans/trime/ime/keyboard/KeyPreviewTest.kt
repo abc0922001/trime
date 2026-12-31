@@ -33,7 +33,7 @@ class KeyPreviewTest :
                     actionLabel = { "1" },
                 ) shouldBe "ㄅ"
 
-                val keyPo = defaultKeys[11]
+                val keyPo = defaultKeys[10]
                 val actionPo = KeyAction(keyPo.click!!, xperiaTheme.presetKeys)
                 resolveKeyPreviewText(
                     action = actionPo,
@@ -43,9 +43,9 @@ class KeyPreviewTest :
                 ) shouldBe "ㄆ"
             }
 
-            Then("row 1 swipe_up, 26-key swipes, and row 5 punctuation swipes show committed characters") {
-                val expectedDigits = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-")
-                defaultKeys.subList(0, 11).forEachIndexed { idx, key ->
+            Then("row 1 swipe_up, 26-key swipes, and row 5 keys show expected preview characters") {
+                val expectedDigits = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
+                defaultKeys.subList(0, 10).forEachIndexed { idx, key ->
                     val swipeUp = key.swipeUp as KeyActionToken.Inline
                     val action = KeyAction(swipeUp, xperiaTheme.presetKeys)
                     resolveKeyPreviewText(
@@ -75,21 +75,64 @@ class KeyPreviewTest :
                     ) shouldBe ch
                 }
 
+                val erKey = defaultKeys[42]
+                resolveKeyPreviewText(
+                    action = KeyAction(erKey.click!!, xperiaTheme.presetKeys),
+                    useKeyFaceLabel = true,
+                    keyFaceLabel = { erKey.label },
+                    actionLabel = { "-" },
+                ) shouldBe "ㄦ"
+                val erUp = erKey.swipeUp as KeyActionToken.Inline
+                resolveKeyPreviewText(
+                    action = KeyAction(erUp, xperiaTheme.presetKeys),
+                    useKeyFaceLabel = false,
+                    keyFaceLabel = { erKey.label },
+                    actionLabel = { erUp.label ?: "" },
+                ) shouldBe "-"
+
                 val commaKey = defaultKeys[44]
+                val commaClick = commaKey.click as KeyActionToken.Inline
                 val commaUp = commaKey.swipeUp as KeyActionToken.Inline
+                val commaLong = commaKey.longClick as KeyActionToken.Inline
                 val commaDown = commaKey.swipeDown as KeyActionToken.Inline
+                resolveKeyPreviewText(
+                    action = KeyAction(commaClick, xperiaTheme.presetKeys),
+                    useKeyFaceLabel = true,
+                    keyFaceLabel = { commaKey.label },
+                    actionLabel = { commaClick.label ?: "" },
+                ) shouldBe "，"
                 resolveKeyPreviewText(
                     action = KeyAction(commaUp, xperiaTheme.presetKeys),
                     useKeyFaceLabel = false,
                     keyFaceLabel = { commaKey.label },
                     actionLabel = { commaUp.label ?: "" },
-                ) shouldBe "？"
+                ) shouldBe "。"
+                resolveKeyPreviewText(
+                    action = KeyAction(commaLong, xperiaTheme.presetKeys),
+                    useKeyFaceLabel = false,
+                    keyFaceLabel = { commaKey.label },
+                    actionLabel = { commaLong.label ?: "" },
+                ) shouldBe "。"
                 resolveKeyPreviewText(
                     action = KeyAction(commaDown, xperiaTheme.presetKeys),
                     useKeyFaceLabel = false,
                     keyFaceLabel = { commaKey.label },
                     actionLabel = { commaDown.label ?: "" },
-                ) shouldBe ","
+                ) shouldBe "、"
+
+                val symbolsKey = defaultKeys[40]
+                resolveKeyPreviewText(
+                    action = KeyAction(symbolsKey.click!!, xperiaTheme.presetKeys),
+                    useKeyFaceLabel = true,
+                    keyFaceLabel = { symbolsKey.label },
+                    actionLabel = { symbolsKey.label },
+                ) shouldBe ""
+                resolveKeyPreviewText(
+                    action = KeyAction(symbolsKey.longClick!!, xperiaTheme.presetKeys),
+                    useKeyFaceLabel = false,
+                    keyFaceLabel = { symbolsKey.label },
+                    actionLabel = { "ic@emoticon_happy_outline" },
+                ) shouldBe ""
             }
 
             Then("English letter keyboard click follows shifted face label") {
