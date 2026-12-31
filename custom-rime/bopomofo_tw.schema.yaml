@@ -20,7 +20,7 @@ switches:
     states: [ 中文, 西文 ]
   - name: full_shape
     reset: 0
-    states: [ 半角, 全角 ]
+    states: [ 半形, 全形 ]
   - name: zh_hant_tw
     reset: 1
   - name: simplification
