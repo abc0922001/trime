@@ -168,6 +168,14 @@ class XperiaBopomofoThemeTest :
                 bopomofoKeys.filter { it.longClick != null } shouldBe emptyList()
                 kb.keys.filter { it.longClick != null && it.labelSymbol.isEmpty() } shouldBe emptyList()
             }
+
+            Then("popup colors align with dark theme with crisp #ECEEEF text and gold selection highlight") {
+                val scheme = theme.presetColorSchemes.getValue("default")
+                scheme["popup_back_color"] shouldBe "#32353D"
+                scheme["popup_text_color"] shouldBe "#ECEEEF"
+                scheme["hilited_popup_back_color"] shouldBe "#CDBB83"
+                scheme["hilited_popup_text_color"] shouldBe "#18191B"
+            }
         }
     })
 

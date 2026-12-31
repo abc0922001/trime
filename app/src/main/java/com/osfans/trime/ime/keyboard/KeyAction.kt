@@ -175,6 +175,9 @@ class KeyAction(
 
     fun getPreview(keyboard: Keyboard): String = preview ?: getLabel(keyboard)
 
+    internal val explicitPreview: String?
+        get() = preview
+
     init {
         when (token) {
             is KeyActionToken.Plain -> {

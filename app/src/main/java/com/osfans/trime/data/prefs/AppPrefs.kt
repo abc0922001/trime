@@ -185,7 +185,7 @@ class AppPrefs(
         val hideInputBar = bool(HIDE_INPUT_BAR, false)
         val hideKeySymbol = bool(HIDE_KEY_SYMBOL, false)
         val hideKeyHint = bool(HIDE_KEY_HINT, false)
-        val popupOnKeyPress = bool(POPUP_ON_KEY_PRESS, false)
+        val popupOnKeyPress = bool(POPUP_ON_KEY_PRESS, true)
 
         val soundOnKeyPress = bool(SOUND_ON_KEYPRESS, false)
         val soundVolume = int(KEY_SOUND_VOLUME, 10)

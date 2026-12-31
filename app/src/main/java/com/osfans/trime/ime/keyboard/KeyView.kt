@@ -241,7 +241,7 @@ class KeyView(
 
     private fun showPopupPreview(behavior: KeyBehavior = KeyBehavior.CLICK) {
         if (!keyboardView.popupOnKeyPress) return
-        key.getPreviewText(behavior).takeIf { it.isNotEmpty() }?.let { previewText ->
+        key.getPreviewText(behavior).takeIf { it.isNotBlank() }?.let { previewText ->
             val context = if (previewText.isIconFont) {
                 previewText
             } else {

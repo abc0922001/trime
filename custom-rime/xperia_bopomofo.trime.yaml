@@ -134,7 +134,7 @@ preset_color_schemes:
     hilited_on_key_text_color: "#18191B"
     hilited_on_key_symbol_color: "#18191B"
     popup_back_color: "#32353D"
-    popup_text_color: "#CDBB83"
+    popup_text_color: "#ECEEEF"
     hilited_popup_back_color: "#CDBB83"
     hilited_popup_text_color: "#18191B"
     long_text_back_color: "#24262B"

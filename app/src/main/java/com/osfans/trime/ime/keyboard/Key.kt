@@ -301,9 +301,15 @@ class Key(
         else -> keyAction!!.getLabel(parent) // 中文狀態顯示標籤
     }
 
-    fun getPreviewText(behavior: KeyBehavior): String = when (behavior) {
-        KeyBehavior.CLICK -> keyAction!!.getPreview(parent)
-        else -> getAction(behavior)!!.getPreview(parent)
+    fun getPreviewText(behavior: KeyBehavior): String {
+        val explicit = keyActions[behavior]?.takeIf { behavior != KeyBehavior.CLICK }
+        val action = explicit ?: keyAction ?: return ""
+        return resolveKeyPreviewText(
+            action = action,
+            useKeyFaceLabel = explicit == null,
+            keyFaceLabel = ::getLabel,
+            actionLabel = { action.getLabel(parent) },
+        )
     }
 
     val symbolLabel: String
@@ -350,6 +356,20 @@ class Key(
         1 -> if (isPressed) hlOffKeySymbolColor else getColor(keyDef?.keySymbolColor ?: "", offKeySymbolColor)
         else -> if (isPressed) hlKeySymbolColor else keySymbolColor
     }
+}
+
+internal fun resolveKeyPreviewText(
+    action: KeyAction,
+    useKeyFaceLabel: Boolean,
+    keyFaceLabel: () -> String,
+    actionLabel: () -> String,
+): String {
+    action.explicitPreview?.let { return it }
+    val isModifier = KeyAction.getModifierKeyOnMask(action.code) != 0 || action.code == KeyEvent.KEYCODE_NUM
+    if (action.isFunctional || isModifier || action.code == KeyEvent.KEYCODE_SPACE) {
+        return ""
+    }
+    return if (useKeyFaceLabel) keyFaceLabel() else actionLabel()
 }
 
 private const val ICON_PREFIX = "ic@"
