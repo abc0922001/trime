@@ -17,6 +17,7 @@ import com.osfans.trime.ime.feedback.InputFeedbackManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import splitties.dimensions.dp
 import kotlin.math.abs
 import kotlin.math.floor
 
@@ -69,6 +70,7 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
     var hasDouble = false
     var hasLazyDouble = false
     var hasPopup = false
+    var swipeMask = 0
 
     init {
         // disable system sound effect and haptic feedback
@@ -116,12 +118,13 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
 
                 val dx = x - startX
                 val dy = y - startY
+                val swipeTravelPx = dp(swipeTravel).toFloat()
 
                 onMove?.invoke(x, y, isLongPressed)
 
-                if ((isSlideCursor || isSlideDelete) && onSlide != null && !isLongPressed && swipeTravel > 0) {
+                if ((isSlideCursor || isSlideDelete) && onSlide != null && !isLongPressed && swipeTravelPx > 0f) {
                     if (!slideActivated) {
-                        if (abs(dx) >= swipeTravel) {
+                        if (abs(dx) >= swipeTravelPx) {
                             slideActivated = true
                             lastX = startX
                         }
@@ -137,7 +140,18 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
                 }
 
                 if (!isLongPressed) {
-                    val behavior = detectSwipe(dx, dy)
+                    val elapsed = SystemClock.elapsedRealtime() - startTime
+                    val swipeVelocityPx = if (swipeVelocity > 0) dp(swipeVelocity).toFloat() else 0f
+                    val behavior =
+                        resolveSwipeBehavior(
+                            dx = dx,
+                            dy = dy,
+                            elapsedMs = elapsed,
+                            swipeTravelPx = swipeTravelPx,
+                            swipeVelocityPxPerSec = swipeVelocityPx,
+                            swipeMask = swipeMask,
+                        )
+                    swipeTriggered = behavior != KeyBehavior.CLICK
                     if (behavior != lastSwipeBehavior) {
                         lastSwipeBehavior = behavior
                         if (behavior != KeyBehavior.CLICK) {
@@ -252,32 +266,6 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
         }
     }
 
-    private fun detectSwipe(dx: Float, dy: Float): KeyBehavior {
-        val absDx = abs(dx)
-        val absDy = abs(dy)
-
-        val distance = if (absDx > absDy) absDx else absDy
-        val elapsed = SystemClock.elapsedRealtime() - startTime
-
-        val velocity = if (elapsed > 0) {
-            (distance / elapsed) * 1000f
-        } else {
-            0f
-        }
-
-        val isSwipe =
-            (swipeTravel > 0 && distance >= swipeTravel) ||
-                (swipeVelocity > 0 && velocity >= swipeVelocity)
-        swipeTriggered = isSwipe
-
-        if (!isSwipe) return KeyBehavior.CLICK
-        return if (absDx > absDy) {
-            if (dx > 0) KeyBehavior.SWIPE_RIGHT else KeyBehavior.SWIPE_LEFT
-        } else {
-            if (dy > 0) KeyBehavior.SWIPE_DOWN else KeyBehavior.SWIPE_UP
-        }
-    }
-
     private fun dispatchBehavior(
         behavior: KeyBehavior,
         longPress: Boolean,
@@ -332,4 +320,57 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
         private val vibrateOnKeyRelease by AppPrefs.defaultInstance().keyboard.vibrateOnKeyRelease
         private val vibrateOnKeyRepeat by AppPrefs.defaultInstance().keyboard.vibrateOnKeyRepeat
     }
+}
+
+internal fun KeyBehavior.swipeBit(): Int = when (this) {
+    KeyBehavior.SWIPE_UP -> 1 shl 0
+    KeyBehavior.SWIPE_DOWN -> 1 shl 1
+    KeyBehavior.SWIPE_LEFT -> 1 shl 2
+    KeyBehavior.SWIPE_RIGHT -> 1 shl 3
+    else -> 0
+}
+
+internal fun swipeMaskOf(
+    up: Boolean = false,
+    down: Boolean = false,
+    left: Boolean = false,
+    right: Boolean = false,
+): Int = (if (up) KeyBehavior.SWIPE_UP.swipeBit() else 0) or
+    (if (down) KeyBehavior.SWIPE_DOWN.swipeBit() else 0) or
+    (if (left) KeyBehavior.SWIPE_LEFT.swipeBit() else 0) or
+    (if (right) KeyBehavior.SWIPE_RIGHT.swipeBit() else 0)
+
+internal fun detectSwipeDirection(
+    dx: Float,
+    dy: Float,
+    elapsedMs: Long,
+    swipeTravelPx: Float,
+    swipeVelocityPxPerSec: Float,
+): KeyBehavior {
+    val absDx = abs(dx)
+    val absDy = abs(dy)
+    val distance = if (absDx > absDy) absDx else absDy
+    val velocity = if (elapsedMs > 0L) (distance / elapsedMs) * 1000f else 0f
+    val isSwipe =
+        (swipeTravelPx > 0f && distance >= swipeTravelPx) ||
+            (swipeVelocityPxPerSec > 0f && velocity >= swipeVelocityPxPerSec)
+    if (!isSwipe) return KeyBehavior.CLICK
+    return if (absDx > absDy) {
+        if (dx > 0f) KeyBehavior.SWIPE_RIGHT else KeyBehavior.SWIPE_LEFT
+    } else {
+        if (dy > 0f) KeyBehavior.SWIPE_DOWN else KeyBehavior.SWIPE_UP
+    }
+}
+
+internal fun resolveSwipeBehavior(
+    dx: Float,
+    dy: Float,
+    elapsedMs: Long,
+    swipeTravelPx: Float,
+    swipeVelocityPxPerSec: Float,
+    swipeMask: Int,
+): KeyBehavior {
+    if (swipeMask == 0) return KeyBehavior.CLICK
+    val direction = detectSwipeDirection(dx, dy, elapsedMs, swipeTravelPx, swipeVelocityPxPerSec)
+    return if (swipeMask and direction.swipeBit() != 0) direction else KeyBehavior.CLICK
 }

@@ -54,7 +54,16 @@ style-lint: spotlessCheck clang-format-lint
 style-apply: spotlessApply clang-format
 
 patch-apply:
-	-git apply --directory=$(jniDir)/librime-lua-deps patches/lua.patch
+	@if git apply --directory=$(jniDir)/librime-lua-deps --reverse --check patches/lua.patch >/dev/null 2>&1; then \
+		echo "[INFO] Patch already applied: patches/lua.patch"; \
+	else \
+		git apply --directory=$(jniDir)/librime-lua-deps patches/lua.patch; \
+	fi
+	@if git apply --directory=$(jniDir)/librime --reverse --check patches/librime-dachen-corrector.patch >/dev/null 2>&1; then \
+		echo "[INFO] Patch already applied: patches/librime-dachen-corrector.patch"; \
+	else \
+		git apply --directory=$(jniDir)/librime patches/librime-dachen-corrector.patch; \
+	fi
 
 debug: patch-apply
 	$(GRADLEW) :app:assembleDebug

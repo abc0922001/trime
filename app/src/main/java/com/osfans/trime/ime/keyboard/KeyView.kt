@@ -84,6 +84,13 @@ class KeyView(
         hasDouble = key.hasAction(KeyBehavior.DOUBLE_CLICK)
         hasLazyDouble = key.hasAction(KeyBehavior.LAZY_DOUBLE_CLICK)
         hasPopup = key.popup.isNotEmpty()
+        swipeMask =
+            swipeMaskOf(
+                up = key.hasAction(KeyBehavior.SWIPE_UP),
+                down = key.hasAction(KeyBehavior.SWIPE_DOWN),
+                left = key.hasAction(KeyBehavior.SWIPE_LEFT),
+                right = key.hasAction(KeyBehavior.SWIPE_RIGHT),
+            )
 
         onPress = {
             if (keyboard.firstPressedKeyIndex == -1) keyboard.firstPressedKeyIndex = keyIndex

@@ -65,11 +65,14 @@ jobs:
           LIBRIME_REV="$(git -C app/src/main/jni/librime rev-parse HEAD)"
           echo "librime-rev=$LIBRIME_REV" >> "$GITHUB_OUTPUT"
 
+      - name: Apply source patches
+        run: make patch-apply
+
       - name: Cache host rime_deployer
         uses: actions/cache@v6
         with:
           path: build/host-rime/rime_deployer
-          key: ${{ runner.os }}-rime-deployer-${{ steps.host-rime-key.outputs.librime-rev }}-${{ hashFiles('app/src/main/jni/CMakeLists.txt', 'app/src/main/jni/cmake/**') }}
+          key: ${{ runner.os }}-rime-deployer-${{ steps.host-rime-key.outputs.librime-rev }}-${{ hashFiles('app/src/main/jni/CMakeLists.txt', 'app/src/main/jni/cmake/**', 'patches/**') }}
 
       - name: Prebuild custom-rime
         run: |
@@ -121,9 +124,7 @@ jobs:
           PYEOF
 
       - name: Build arm64-v8a Release APK
-        run: |
-          make patch-apply
-          ./gradlew :app:assembleRelease
+        run: ./gradlew :app:assembleRelease
 
       - name: Save arm64-v8a JNI cache
         if: ${{ !steps.jni-cache.outputs.cache-hit }}

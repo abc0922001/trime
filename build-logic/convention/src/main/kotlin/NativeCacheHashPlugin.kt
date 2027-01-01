@@ -58,6 +58,16 @@ class NativeCacheHashPlugin : Plugin<Project> {
                             appendLine(sha256(source))
                         }
                         appendLine(sha256(file("src/main/jni/CMakeLists.txt")))
+                        val patchesDir = rootProject.file("patches")
+                        if (patchesDir.isDirectory) {
+                            patchesDir.walkTopDown()
+                                .filter { it.isFile }
+                                .sortedBy { it.relativeTo(rootProject.projectDir).invariantSeparatorsPath }
+                                .forEach { patch ->
+                                    appendLine(patch.relativeTo(rootProject.projectDir).invariantSeparatorsPath)
+                                    appendLine(sha256(patch))
+                                }
+                        }
                         nativeBuildConfigFiles.forEach { path ->
                             val config = rootProject.file(path)
                             appendLine(path)

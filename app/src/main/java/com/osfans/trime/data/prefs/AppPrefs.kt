@@ -117,7 +117,7 @@ class AppPrefs(
             fun isPerApp() = this == PER_APP
         }
 
-        val inlinePreeditMode = enum(INLINE_PREEDIT_MODE, InlinePreeditMode.DISABLE)
+        val inlinePreeditMode = enum(INLINE_PREEDIT_MODE, InlinePreeditMode.COMPOSING_TEXT)
         val asciiSwitchTips = bool(ASCII_SWITCH_TIPS, true)
         val inlineSuggestions = bool(INLINE_SUGGESTIONS, true)
         val respectPrivateInput = bool(RESPECT_PRIVATE_INPUT, true)

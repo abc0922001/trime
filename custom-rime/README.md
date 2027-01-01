@@ -15,7 +15,7 @@
 | `punctuation.yaml` | 台灣繁體全形／半形標點符號設定。 |
 | `key_bindings.yaml` | 標準 Rime 按鍵綁定設定。 |
 | `symbols.yaml` | Rime `/X` 符號表設定。 |
-| `xperia_bopomofo.trime.yaml` | 41 鍵大千深色主題（頂部 7 鍵工具列、11-10-10-11-7 佈局、`#CDBB83` 點綴色與 26 鍵上下滑直出英文字母）。 |
+| `xperia_bopomofo.trime.yaml` | 41 鍵大千深色主題（頂部 7 鍵工具列、10-10-10-10-7 佈局、停用滑動輸入、`300dp` 高度、`#CDBB83` 點綴色與上注音下英數副標）。 |
 
 ## 日常維護指令
 

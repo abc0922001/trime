@@ -59,13 +59,15 @@ class XperiaBopomofoThemeTest :
 
             Then("top toolbar defines 7 buttons with repeatable cursor arrows and clipboard entry") {
                 theme.toolBar.primaryButton!!.action shouldBe "Settings"
+                theme.toolBar.primaryButton!!.size shouldBe listOf(42, 40)
                 theme.toolBar.buttons shouldHaveSize 6
+                theme.toolBar.buttons.all { it.size == listOf(42, 40) } shouldBe true
                 // Visually left-to-right: Settings | VOICE_ASSIST | clipboard_window | Left | Right | Keyboard_editor | Hide
                 theme.toolBar.buttons.map { it.action } shouldContainExactly
                     listOf("Hide", "Keyboard_editor", "Right", "Left", "clipboard_window", "VOICE_ASSIST")
 
                 val clipboardButton = theme.toolBar.buttons[4]
-                clipboardButton.size shouldBe listOf(42, 38)
+                clipboardButton.size shouldBe listOf(42, 40)
                 clipboardButton.foreground.style shouldBe "ic@clipboard_text_outline"
 
                 val clipboardPreset = theme.presetKeys.getValue("clipboard_window")
@@ -79,12 +81,23 @@ class XperiaBopomofoThemeTest :
             }
         }
 
-        Given("41-key Dachen Bopomofo layout and swipe gestures") {
+        Given("41-key Dachen Bopomofo layout with swipes disabled") {
             val kb = theme.presetKeyboards.getValue("default")
 
             Then("bopomofo and bopomofo_tw aliases match default") {
                 theme.presetKeyboards.getValue("bopomofo") shouldBe kb
                 theme.presetKeyboards.getValue("bopomofo_tw") shouldBe kb
+            }
+
+            Then("all keyboards define zero swipe actions") {
+                theme.presetKeyboards.forEach { (_, keyboard) ->
+                    keyboard.keys.forEach { key ->
+                        key.swipeUp shouldBe null
+                        key.swipeDown shouldBe null
+                        key.swipeLeft shouldBe null
+                        key.swipeRight shouldBe null
+                    }
+                }
             }
 
             Then("rows compute to exact 10-10-10-10-7 geometry across phone widths") {
@@ -93,8 +106,8 @@ class XperiaBopomofoThemeTest :
                         KeyboardLayout.compute(
                             keyDefs = kb.keys,
                             allowedWidth = width,
-                            keyHeight = 48,
-                            keyboardHeight = 256,
+                            keyHeight = 60,
+                            keyboardHeight = 300,
                             keyboardKeyWidth = 10f,
                             maxColumns = kb.columns,
                             split = false,
@@ -106,7 +119,7 @@ class XperiaBopomofoThemeTest :
                 }
             }
 
-            Then("rows 1-4 align Bopomofo left and right columns with width 10 and row 1 swipes 1-0") {
+            Then("rows 1-4 align Bopomofo left and right columns with width 10 and keep bottom hints") {
                 val row1 = kb.keys.subList(0, 10)
                 val row2 = kb.keys.subList(10, 20)
                 val row3 = kb.keys.subList(20, 30)
@@ -114,7 +127,7 @@ class XperiaBopomofoThemeTest :
 
                 row1.map { it.label } shouldContainExactly
                     listOf("ㄅ", "ㄉ", "ˇ", "ˋ", "ㄓ", "ˊ", "˙", "ㄚ", "ㄞ", "ㄢ")
-                row1.map { (it.swipeUp as KeyActionToken.Inline).commit } shouldContainExactly
+                row1.map { it.hint } shouldContainExactly
                     listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
                 (row1 + row2 + row3 + row4).all { it.width == 10f } shouldBe true
                 listOf(row1.first(), row2.first(), row3.first(), row4.first()).map { it.label } shouldContainExactly
@@ -123,21 +136,9 @@ class XperiaBopomofoThemeTest :
                     listOf("ㄢ", "ㄣ", "ㄤ", "ㄥ")
             }
 
-            Then("all 26 letter-mapped keys swipe up to uppercase A-Z and down to lowercase a-z") {
-                val byClick =
-                    kb.keys.associateBy { (it.click as? KeyActionToken.Plain)?.token }
-                ('a'..'z').forEach { ch ->
-                    val key = byClick.getValue(ch.toString())
-                    val up = key.swipeUp as KeyActionToken.Inline
-                    val down = key.swipeDown as KeyActionToken.Inline
-                    up.commit shouldBe ch.uppercase()
-                    down.commit shouldBe ch.toString()
-                }
-            }
-
-            Then("row 5 defines 7 keys totaling width 100 with emoji long-press, ㄦ, merged punctuation, and repeatable backspace") {
+            Then("row 5 defines 7 balanced Gboard-ordered keys totaling width 100") {
                 val row5 = kb.keys.subList(40, 47)
-                row5.map { it.width } shouldContainExactly listOf(12f, 12f, 10f, 29f, 11f, 12f, 14f)
+                row5.map { it.width } shouldContainExactly listOf(11f, 11f, 10f, 33f, 10f, 12f, 13f)
                 row5.sumOf { it.width.toDouble() } shouldBe 100.0
 
                 row5[0].label shouldBe "?!@"
@@ -148,20 +149,17 @@ class XperiaBopomofoThemeTest :
                 row5[1].label shouldBe "ABC"
                 (row5[1].click as KeyActionToken.Plain).token shouldBe "Keyboard_letter"
 
-                row5[2].label shouldBe "ㄦ"
-                row5[2].hint shouldBe "-"
-                (row5[2].click as KeyActionToken.Plain).token shouldBe "-"
-                (row5[2].swipeUp as KeyActionToken.Inline).commit shouldBe "-"
+                row5[2].label shouldBe "，"
+                row5[2].hint shouldBe "。"
+                row5[2].labelSymbol shouldBe " "
+                (row5[2].click as KeyActionToken.Inline).commit shouldBe "，"
+                (row5[2].longClick as KeyActionToken.Inline).commit shouldBe "。"
 
                 (row5[3].click as KeyActionToken.Plain).token shouldBe "space"
 
-                row5[4].label shouldBe "，"
-                row5[4].hint shouldBe "。"
-                row5[4].labelSymbol shouldBe " "
-                (row5[4].click as KeyActionToken.Inline).commit shouldBe "，"
-                (row5[4].swipeUp as KeyActionToken.Inline).commit shouldBe "。"
-                (row5[4].longClick as KeyActionToken.Inline).commit shouldBe "。"
-                (row5[4].swipeDown as KeyActionToken.Inline).commit shouldBe "、"
+                row5[4].label shouldBe "ㄦ"
+                row5[4].hint shouldBe "-"
+                (row5[4].click as KeyActionToken.Plain).token shouldBe "-"
 
                 (row5[5].click as KeyActionToken.Plain).token shouldBe "BackSpace"
                 KeyAction(KeyActionToken.Plain("BackSpace"), theme.presetKeys).isRepeatable shouldBe true
@@ -169,23 +167,26 @@ class XperiaBopomofoThemeTest :
                 (row5[6].click as KeyActionToken.Plain).token shouldBe "Return"
             }
 
-            Then("style metrics anchor hints at bottom while keeping functional keys vertically centered") {
-                theme.style.horizontalGap shouldBe 4
+            Then("style metrics match Gboard-inspired proportions and keep functional keys centered") {
+                theme.style.horizontalGap shouldBe 5
                 theme.style.verticalGap shouldBe 6
-                theme.style.keyboardHeight shouldBe 270
-                theme.style.keyHeight shouldBe 52
+                theme.style.roundCorner shouldBe 8f
+                theme.style.candidateViewHeight shouldBe 36
+                theme.style.commentHeight shouldBe 10
+                theme.style.keyboardHeight shouldBe 300
+                theme.style.keyHeight shouldBe 60
                 theme.style.keyTextSize shouldBe 18f
-                theme.style.symbolTextSize shouldBe 9f
+                theme.style.symbolTextSize shouldBe 9.5f
                 theme.style.keySymbolOffsetX shouldBe 0f
                 theme.style.keySymbolOffsetY shouldBe 0f
                 theme.style.keyTextOffsetY shouldBe 0f
                 theme.style.keyHintOffsetX shouldBe 0f
-                theme.style.keyHintOffsetY shouldBe -2.5f
-                kb.height shouldBe 52f
+                theme.style.keyHintOffsetY shouldBe -3.0f
+                kb.height shouldBe 60f
 
                 val shiftedKeys = kb.keys.subList(0, 40) + listOf(kb.keys[42], kb.keys[44])
                 val centeredKeys = listOf(kb.keys[40], kb.keys[41], kb.keys[43], kb.keys[45], kb.keys[46])
-                shiftedKeys.all { it.keyTextOffsetY == -6f } shouldBe true
+                shiftedKeys.all { it.keyTextOffsetY == -6.5f } shouldBe true
                 centeredKeys.all { it.keyTextOffsetY == 0f } shouldBe true
             }
 
@@ -198,7 +199,7 @@ class XperiaBopomofoThemeTest :
                         "z", "x", "c", "v", "b", "n", "m", ",", ".", "/",
                         "-",
                     )
-                val bopomofoKeys = kb.keys.subList(0, 40) + listOf(kb.keys[42])
+                val bopomofoKeys = kb.keys.subList(0, 40) + listOf(kb.keys[44])
                 bopomofoKeys.map { it.hint } shouldContainExactly expectedHints
                 bopomofoKeys.filter { it.longClick != null } shouldBe emptyList()
                 kb.keys.filter { it.longClick != null && it.labelSymbol.isEmpty() } shouldBe emptyList()
@@ -209,7 +210,7 @@ class XperiaBopomofoThemeTest :
                 letterKb.keyboardHeight shouldBe 0
                 val row1 = letterKb.keys.subList(0, 10)
                 row1.map { it.hint } shouldContainExactly listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
-                row1.all { it.keyTextOffsetY == -6f } shouldBe true
+                row1.all { it.keyTextOffsetY == -6.5f } shouldBe true
                 row1.all { it.labelSymbol.isEmpty() } shouldBe true
                 letterKb.keys.drop(10).all { it.keyTextOffsetY == 0f } shouldBe true
             }
