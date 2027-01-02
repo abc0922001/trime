@@ -29,8 +29,8 @@ android {
         versionCode =
             (System.getenv("CUSTOM_VERSION_CODE") ?: findProperty("customVersionCode")?.toString())
                 ?.toIntOrNull()
-                ?: 20270101
-        versionName = "3.3.14"
+                ?: 20270301
+        versionName = "3.3.15"
 
         buildConfigField("String", "BUILDER", "\"${project.builder}\"")
         buildConfigField("long", "BUILD_TIMESTAMP", project.buildTimestamp)
