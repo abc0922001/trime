@@ -84,7 +84,37 @@ class KeyPreviewTest :
                 ) shouldBe ""
             }
 
-            Then("English letter keyboard click follows shifted face label") {
+            Then("26 Bopomofo letter keys show Bopomofo on click and uppercase or lowercase on vertical swipe") {
+                val letterIndices = (10..19) + (20..28) + (30..36)
+                val expectedLetters = "qwertyuiopasdfghjklzxcvbnm"
+                letterIndices.zip(expectedLetters.toList()).forEach { (index, ch) ->
+                    val key = defaultKeys[index]
+                    resolveKeyPreviewText(
+                        action = KeyAction(key.click!!, xperiaTheme.presetKeys),
+                        useKeyFaceLabel = true,
+                        keyFaceLabel = { key.label },
+                        actionLabel = { ch.toString() },
+                    ) shouldBe key.label
+
+                    val upToken = key.swipeUp as KeyActionToken.Inline
+                    resolveKeyPreviewText(
+                        action = KeyAction(upToken, xperiaTheme.presetKeys),
+                        useKeyFaceLabel = false,
+                        keyFaceLabel = { key.label },
+                        actionLabel = { upToken.label ?: "" },
+                    ) shouldBe ch.uppercase()
+
+                    val downToken = key.swipeDown as KeyActionToken.Inline
+                    resolveKeyPreviewText(
+                        action = KeyAction(downToken, xperiaTheme.presetKeys),
+                        useKeyFaceLabel = false,
+                        keyFaceLabel = { key.label },
+                        actionLabel = { downToken.label ?: "" },
+                    ) shouldBe ch.toString()
+                }
+            }
+
+            Then("English letter keyboard click follows shifted face label and row 1 swipe up shows digits") {
                 val qKey = letterKeys.first()
                 val action = KeyAction(qKey.click!!, xperiaTheme.presetKeys)
                 resolveKeyPreviewText(
@@ -99,6 +129,17 @@ class KeyPreviewTest :
                     keyFaceLabel = { "Q" },
                     actionLabel = { "Q" },
                 ) shouldBe "Q"
+
+                val expectedDigits = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
+                letterKeys.subList(0, 10).zip(expectedDigits).forEach { (key, digit) ->
+                    val upToken = key.swipeUp as KeyActionToken.Inline
+                    resolveKeyPreviewText(
+                        action = KeyAction(upToken, xperiaTheme.presetKeys),
+                        useKeyFaceLabel = false,
+                        keyFaceLabel = { digit },
+                        actionLabel = { upToken.label ?: "" },
+                    ) shouldBe digit
+                }
             }
 
             Then("space, modifier, and functional keys are suppressed") {
@@ -188,6 +229,10 @@ class KeyPreviewTest :
 
             Then("inlinePreeditMode defaults to COMPOSING_TEXT") {
                 AppPrefs.General(emptyPrefs).inlinePreeditMode.getValue() shouldBe InlinePreeditMode.COMPOSING_TEXT
+            }
+
+            Then("swipeTravel defaults to 40dp aligned with 10dp slider step") {
+                AppPrefs.Keyboard(emptyPrefs).swipeTravel.getValue() shouldBe 40
             }
         }
     })

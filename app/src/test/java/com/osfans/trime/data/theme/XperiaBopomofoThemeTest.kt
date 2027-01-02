@@ -81,7 +81,7 @@ class XperiaBopomofoThemeTest :
             }
         }
 
-        Given("41-key Dachen Bopomofo layout with swipes disabled") {
+        Given("41-key Dachen Bopomofo layout with targeted English and digit swipes") {
             val kb = theme.presetKeyboards.getValue("default")
 
             Then("bopomofo and bopomofo_tw aliases match default") {
@@ -89,9 +89,51 @@ class XperiaBopomofoThemeTest :
                 theme.presetKeyboards.getValue("bopomofo_tw") shouldBe kb
             }
 
-            Then("all keyboards define zero swipe actions") {
-                theme.presetKeyboards.forEach { (_, keyboard) ->
-                    keyboard.keys.forEach { key ->
+            Then("only the 26 Bopomofo letter keys and letter row 1 digits define swipe actions") {
+                val letterIndices = (10..19) + (20..28) + (30..36)
+                val expectedLetters = "qwertyuiopasdfghjklzxcvbnm"
+                letterIndices shouldHaveSize 26
+                letterIndices.zip(expectedLetters.toList()).forEach { (index, ch) ->
+                    val key = kb.keys[index]
+                    val swipeUp = key.swipeUp as KeyActionToken.Inline
+                    val swipeDown = key.swipeDown as KeyActionToken.Inline
+                    swipeUp.commit shouldBe ch.uppercase()
+                    swipeUp.label shouldBe ch.uppercase()
+                    swipeDown.commit shouldBe ch.toString()
+                    swipeDown.label shouldBe ch.toString()
+                    key.swipeLeft shouldBe null
+                    key.swipeRight shouldBe null
+                }
+
+                val letterIndexSet = letterIndices.toSet()
+                val nonLetterKeys = kb.keys.filterIndexed { index, _ -> index !in letterIndexSet }
+                nonLetterKeys shouldHaveSize 21
+                nonLetterKeys.forEach { key ->
+                    key.swipeUp shouldBe null
+                    key.swipeDown shouldBe null
+                    key.swipeLeft shouldBe null
+                    key.swipeRight shouldBe null
+                }
+
+                val letterKb = theme.presetKeyboards.getValue("letter")
+                val expectedDigits = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
+                letterKb.keys.subList(0, 10).zip(expectedDigits).forEach { (key, digit) ->
+                    val swipeUp = key.swipeUp as KeyActionToken.Inline
+                    swipeUp.commit shouldBe digit
+                    swipeUp.label shouldBe digit
+                    key.swipeDown shouldBe null
+                    key.swipeLeft shouldBe null
+                    key.swipeRight shouldBe null
+                }
+                letterKb.keys.drop(10).forEach { key ->
+                    key.swipeUp shouldBe null
+                    key.swipeDown shouldBe null
+                    key.swipeLeft shouldBe null
+                    key.swipeRight shouldBe null
+                }
+
+                listOf("symbols", "number", "editor").forEach { keyboardName ->
+                    theme.presetKeyboards.getValue(keyboardName).keys.forEach { key ->
                         key.swipeUp shouldBe null
                         key.swipeDown shouldBe null
                         key.swipeLeft shouldBe null

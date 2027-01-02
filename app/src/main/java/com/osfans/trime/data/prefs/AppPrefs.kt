@@ -208,7 +208,7 @@ class AppPrefs(
         val speakOnKeyPress = bool(SPEAK_ON_KEYPRESS, false)
         val speakOnCommit = bool(SPEAK_ON_COMMIT, false)
 
-        val swipeTravel = int(SWIPE_TRAVEL, 60)
+        val swipeTravel = int(SWIPE_TRAVEL, 40)
         val swipeVelocity = int(SWIPE_VELOCITY, 0)
         val slideStepSize = int(SLIDE_STEP_SIZE, 24)
         val longPressTimeout = int(LONG_PRESS_TIMEOUT, 300)

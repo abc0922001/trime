@@ -8,7 +8,7 @@
 config_version: "3.0"
 name: "Xperia 大千注音"
 author: "abc0922001"
-description: "經典 41 鍵大千注音佈局（10-10-10-10-7），採上注音下英數排版，停用滑動輸入並加高按鍵與空白鍵，支援頂部 7 鍵工具列。"
+description: "經典 41 鍵大千注音佈局（10-10-10-10-7），採上注音下英數排版，支援 26 鍵上下滑直出英文字母、加高按鍵與頂部 7 鍵工具列。"
 
 style:
   auto_caps: false
@@ -319,38 +319,38 @@ preset_keyboards:
       - { label: "ㄞ", hint: "9", click: "9", width: 10, key_text_offset_y: -6.5 }
       - { label: "ㄢ", hint: "0", click: "0", width: 10, key_text_offset_y: -6.5 }
 
-      # 第二列（10 鍵：q–p）
-      - { label: "ㄆ", hint: "q", click: q, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄊ", hint: "w", click: w, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄍ", hint: "e", click: e, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄐ", hint: "r", click: r, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄔ", hint: "t", click: t, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄗ", hint: "y", click: y, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄧ", hint: "u", click: u, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄛ", hint: "i", click: i, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄟ", hint: "o", click: o, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄣ", hint: "p", click: p, width: 10, key_text_offset_y: -6.5 }
+      # 第二列（10 鍵：q–p；上滑直出大寫 Q–P，下滑直出小寫 q–p）
+      - { label: "ㄆ", hint: "q", click: q, swipe_up: { commit: "Q", label: "Q" }, swipe_down: { commit: "q", label: "q" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄊ", hint: "w", click: w, swipe_up: { commit: "W", label: "W" }, swipe_down: { commit: "w", label: "w" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄍ", hint: "e", click: e, swipe_up: { commit: "E", label: "E" }, swipe_down: { commit: "e", label: "e" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄐ", hint: "r", click: r, swipe_up: { commit: "R", label: "R" }, swipe_down: { commit: "r", label: "r" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄔ", hint: "t", click: t, swipe_up: { commit: "T", label: "T" }, swipe_down: { commit: "t", label: "t" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄗ", hint: "y", click: y, swipe_up: { commit: "Y", label: "Y" }, swipe_down: { commit: "y", label: "y" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄧ", hint: "u", click: u, swipe_up: { commit: "U", label: "U" }, swipe_down: { commit: "u", label: "u" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄛ", hint: "i", click: i, swipe_up: { commit: "I", label: "I" }, swipe_down: { commit: "i", label: "i" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄟ", hint: "o", click: o, swipe_up: { commit: "O", label: "O" }, swipe_down: { commit: "o", label: "o" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄣ", hint: "p", click: p, swipe_up: { commit: "P", label: "P" }, swipe_down: { commit: "p", label: "p" }, width: 10, key_text_offset_y: -6.5 }
 
-      # 第三列（10 鍵：a–l 與 ;）
-      - { label: "ㄇ", hint: "a", click: a, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄋ", hint: "s", click: s, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄎ", hint: "d", click: d, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄑ", hint: "f", click: f, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄕ", hint: "g", click: g, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄘ", hint: "h", click: h, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄨ", hint: "j", click: j, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄜ", hint: "k", click: k, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄠ", hint: "l", click: l, width: 10, key_text_offset_y: -6.5 }
+      # 第三列（10 鍵：a–l 上滑大寫、下滑小寫；ㄤ 維持純點擊）
+      - { label: "ㄇ", hint: "a", click: a, swipe_up: { commit: "A", label: "A" }, swipe_down: { commit: "a", label: "a" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄋ", hint: "s", click: s, swipe_up: { commit: "S", label: "S" }, swipe_down: { commit: "s", label: "s" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄎ", hint: "d", click: d, swipe_up: { commit: "D", label: "D" }, swipe_down: { commit: "d", label: "d" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄑ", hint: "f", click: f, swipe_up: { commit: "F", label: "F" }, swipe_down: { commit: "f", label: "f" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄕ", hint: "g", click: g, swipe_up: { commit: "G", label: "G" }, swipe_down: { commit: "g", label: "g" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄘ", hint: "h", click: h, swipe_up: { commit: "H", label: "H" }, swipe_down: { commit: "h", label: "h" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄨ", hint: "j", click: j, swipe_up: { commit: "J", label: "J" }, swipe_down: { commit: "j", label: "j" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄜ", hint: "k", click: k, swipe_up: { commit: "K", label: "K" }, swipe_down: { commit: "k", label: "k" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄠ", hint: "l", click: l, swipe_up: { commit: "L", label: "L" }, swipe_down: { commit: "l", label: "l" }, width: 10, key_text_offset_y: -6.5 }
       - { label: "ㄤ", hint: ";", click: ";", width: 10, key_text_offset_y: -6.5 }
 
-      # 第四列（10 鍵：ㄈ ㄌ ㄏ ㄒ ㄖ ㄙ ㄩ ㄝ ㄡ ㄥ；對齊 ㄅ ㄆ ㄇ ㄈ 與 ㄢ ㄣ ㄤ ㄥ）
-      - { label: "ㄈ", hint: "z", click: z, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄌ", hint: "x", click: x, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄏ", hint: "c", click: c, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄒ", hint: "v", click: v, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄖ", hint: "b", click: b, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄙ", hint: "n", click: n, width: 10, key_text_offset_y: -6.5 }
-      - { label: "ㄩ", hint: "m", click: m, width: 10, key_text_offset_y: -6.5 }
+      # 第四列（10 鍵：z–m 上滑大寫、下滑小寫；ㄝ ㄡ ㄥ 維持純點擊）
+      - { label: "ㄈ", hint: "z", click: z, swipe_up: { commit: "Z", label: "Z" }, swipe_down: { commit: "z", label: "z" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄌ", hint: "x", click: x, swipe_up: { commit: "X", label: "X" }, swipe_down: { commit: "x", label: "x" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄏ", hint: "c", click: c, swipe_up: { commit: "C", label: "C" }, swipe_down: { commit: "c", label: "c" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄒ", hint: "v", click: v, swipe_up: { commit: "V", label: "V" }, swipe_down: { commit: "v", label: "v" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄖ", hint: "b", click: b, swipe_up: { commit: "B", label: "B" }, swipe_down: { commit: "b", label: "b" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄙ", hint: "n", click: n, swipe_up: { commit: "N", label: "N" }, swipe_down: { commit: "n", label: "n" }, width: 10, key_text_offset_y: -6.5 }
+      - { label: "ㄩ", hint: "m", click: m, swipe_up: { commit: "M", label: "M" }, swipe_down: { commit: "m", label: "m" }, width: 10, key_text_offset_y: -6.5 }
       - { label: "ㄝ", hint: ",", click: ",", width: 10, key_text_offset_y: -6.5 }
       - { label: "ㄡ", hint: ".", click: ".", width: 10, key_text_offset_y: -6.5 }
       - { label: "ㄥ", hint: "/", click: "/", width: 10, key_text_offset_y: -6.5 }
@@ -380,16 +380,16 @@ preset_keyboards:
     height: 48
     columns: 30
     keys:
-      - { click: q, hint: "1", width: 10, key_text_offset_y: -6.5 }
-      - { click: w, hint: "2", width: 10, key_text_offset_y: -6.5 }
-      - { click: e, hint: "3", width: 10, key_text_offset_y: -6.5 }
-      - { click: r, hint: "4", width: 10, key_text_offset_y: -6.5 }
-      - { click: t, hint: "5", width: 10, key_text_offset_y: -6.5 }
-      - { click: y, hint: "6", width: 10, key_text_offset_y: -6.5 }
-      - { click: u, hint: "7", width: 10, key_text_offset_y: -6.5 }
-      - { click: i, hint: "8", width: 10, key_text_offset_y: -6.5 }
-      - { click: o, hint: "9", width: 10, key_text_offset_y: -6.5 }
-      - { click: p, hint: "0", width: 10, key_text_offset_y: -6.5 }
+      - { click: q, hint: "1", swipe_up: { commit: "1", label: "1" }, width: 10, key_text_offset_y: -6.5 }
+      - { click: w, hint: "2", swipe_up: { commit: "2", label: "2" }, width: 10, key_text_offset_y: -6.5 }
+      - { click: e, hint: "3", swipe_up: { commit: "3", label: "3" }, width: 10, key_text_offset_y: -6.5 }
+      - { click: r, hint: "4", swipe_up: { commit: "4", label: "4" }, width: 10, key_text_offset_y: -6.5 }
+      - { click: t, hint: "5", swipe_up: { commit: "5", label: "5" }, width: 10, key_text_offset_y: -6.5 }
+      - { click: y, hint: "6", swipe_up: { commit: "6", label: "6" }, width: 10, key_text_offset_y: -6.5 }
+      - { click: u, hint: "7", swipe_up: { commit: "7", label: "7" }, width: 10, key_text_offset_y: -6.5 }
+      - { click: i, hint: "8", swipe_up: { commit: "8", label: "8" }, width: 10, key_text_offset_y: -6.5 }
+      - { click: o, hint: "9", swipe_up: { commit: "9", label: "9" }, width: 10, key_text_offset_y: -6.5 }
+      - { click: p, hint: "0", swipe_up: { commit: "0", label: "0" }, width: 10, key_text_offset_y: -6.5 }
 
       - { width: 5 }
       - { click: a, width: 10 }

@@ -41,6 +41,10 @@ class GestureFrameSwipeGateTest :
 
             Then("dp-converted swipeTravelPx ignores small thumb drifts") {
                 val allFour = swipeMaskOf(up = true, down = true, left = true, right = true)
+                // 40dp at 3.0x density is 120px; a 60px (20dp) drift must stay a CLICK.
+                resolveSwipeBehavior(0f, -60f, 100L, 120f, 0f, allFour) shouldBe KeyBehavior.CLICK
+                resolveSwipeBehavior(0f, -120f, 100L, 120f, 0f, allFour) shouldBe KeyBehavior.SWIPE_UP
+                resolveSwipeBehavior(0f, 120f, 100L, 120f, 0f, allFour) shouldBe KeyBehavior.SWIPE_DOWN
                 // 60dp at 3.0x density is 180px; a 60px (20dp) drift must stay a CLICK.
                 resolveSwipeBehavior(0f, -60f, 100L, 180f, 0f, allFour) shouldBe KeyBehavior.CLICK
                 resolveSwipeBehavior(179f, 0f, 100L, 180f, 0f, allFour) shouldBe KeyBehavior.CLICK
